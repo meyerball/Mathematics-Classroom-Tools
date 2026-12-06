@@ -1,0 +1,1585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minimum Spanning Trees (Prim's Algorithm) – Year 8 Interactive Practice</title>
+    <!-- Tailwind CSS for clean, responsive styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter for maximum legibility -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Subtle pulse animation for the starting node ring */
+        @keyframes pulseRing {
+            0% { transform: scale(0.95); opacity: 0.85; }
+            50% { transform: scale(1.18); opacity: 0.35; }
+            100% { transform: scale(0.95); opacity: 0.85; }
+        }
+
+        .start-pulse {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: pulseRing 2.2s infinite ease-in-out;
+        }
+
+        /* Shake animation for invalid edge click */
+        @keyframes shakeEdge {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-5px); }
+            40% { transform: translateX(5px); }
+            60% { transform: translateX(-4px); }
+            80% { transform: translateX(4px); }
+        }
+
+        .shake-anim {
+            animation: shakeEdge 0.35s ease-in-out;
+        }
+
+        /* Pop-in animation for feedback banner */
+        @keyframes popIn {
+            0% { transform: scale(0.96); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .pop-in {
+            animation: popIn 0.22s ease-out forwards;
+        }
+
+        /* Interactive SVG Edge Hover & Cursor */
+        .edge-group {
+            cursor: pointer;
+        }
+
+        .edge-group:hover .edge-visible-line {
+            stroke-width: 7;
+        }
+
+        .edge-group.completed-edge,
+        .edge-group.question-done {
+            cursor: default;
+        }
+
+        .edge-group.completed-edge:hover .edge-visible-line,
+        .edge-group.question-done:hover .edge-visible-line {
+            stroke-width: 6;
+        }
+
+        /* Custom scrollbar for question grid modal */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Top Navigation & Progress Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand / Title -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm font-extrabold text-lg">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <circle cx="5" cy="18" r="2.5" fill="currentColor"/>
+                        <circle cx="12" cy="6" r="2.5" fill="currentColor"/>
+                        <circle cx="19" cy="18" r="2.5" fill="currentColor"/>
+                        <path stroke-linecap="round" d="M6.8 16L10.5 8.2M13.5 8.2L17.2 16"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">
+                        Minimum Spanning Trees
+                    </h1>
+                    <p class="text-xs sm:text-sm text-slate-500 font-medium">
+                        Prim's Algorithm Interactive Practice • Year 8 Maths
+                    </p>
+                </div>
+            </div>
+
+            <!-- Question Navigation & Score Controls -->
+            <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+                <!-- Stars / Completed Counter -->
+                <div class="bg-amber-50 border border-amber-200 text-amber-800 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5" title="Completed Questions">
+                    <span class="text-amber-500 text-base">★</span>
+                    <span id="completed-count">0</span> / 20 Done
+                </div>
+
+                <!-- Previous Question Button -->
+                <button id="prev-btn" onclick="changeQuestion(-1)" class="p-2 sm:px-3 sm:py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-700 font-semibold text-sm transition disabled:opacity-40 disabled:cursor-not-allowed" title="Previous Question">
+                    ← <span class="hidden md:inline">Prev</span>
+                </button>
+
+                <!-- Question Selector Button (Opens 1-20 Grid) -->
+                <button id="level-picker-btn" onclick="toggleQuestionModal(true)" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm flex items-center gap-2 shadow-sm transition">
+                    <span id="header-q-label">Question 1 of 20</span>
+                    <svg class="w-4 h-4 text-slate-300" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                    </svg>
+                </button>
+
+                <!-- Next Question Button -->
+                <button id="next-btn" onclick="changeQuestion(1)" class="p-2 sm:px-3 sm:py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-700 font-semibold text-sm transition disabled:opacity-40 disabled:cursor-not-allowed" title="Next Question">
+                    <span class="hidden md:inline">Next</span> →
+                </button>
+            </div>
+        </div>
+
+        <!-- Visual 20-Step Progress Strip -->
+        <div class="bg-slate-100 h-2 w-full flex overflow-hidden" id="top-progress-strip">
+            <!-- Populated dynamically with 20 segments -->
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- Left Column: Scaffolding Guide & Live Stats (4 cols on desktop) -->
+        <aside class="lg:col-span-4 space-y-4">
+
+            <!-- Current Question Info Card -->
+            <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                    <span id="tier-badge" class="px-2.5 py-1 rounded-lg text-xs font-extrabold uppercase tracking-wide bg-emerald-100 text-emerald-800">
+                        Tier 1: Warm-Up
+                    </span>
+                    <span id="q-completed-badge" class="hidden px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-100 text-amber-800 flex items-center gap-1">
+                        ★ Completed
+                    </span>
+                </div>
+                <h2 id="question-title" class="text-lg sm:text-xl font-extrabold text-slate-900 mb-1">
+                    1. The Triangle Network
+                </h2>
+                <p id="question-story" class="text-sm text-slate-600 leading-relaxed">
+                    Connect all 4 towns using the shortest total road length. Start at town <strong class="text-emerald-700">A</strong>.
+                </p>
+
+                <!-- Live Scoreboard Metrics -->
+                <div class="grid grid-cols-2 gap-3 mt-4 pt-4 border-t border-slate-100">
+                    <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70">
+                        <div class="text-xs font-semibold text-slate-500 uppercase">Nodes Connected</div>
+                        <div class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">
+                            <span id="nodes-connected-count" class="text-emerald-600">1</span>
+                            <span class="text-slate-400 text-base font-bold">/ <span id="nodes-total-count">4</span></span>
+                        </div>
+                    </div>
+                    <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70">
+                        <div class="text-xs font-semibold text-slate-500 uppercase">Total Weight</div>
+                        <div class="text-xl sm:text-2xl font-extrabold text-emerald-600 mt-0.5">
+                            <span id="current-weight">0</span>
+                            <span id="unit-label" class="text-xs font-semibold text-slate-500"></span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Scaffolding Card: How Prim's Algorithm Works -->
+            <section class="bg-blue-50/80 rounded-2xl border border-blue-200 p-4 sm:p-5 shadow-sm">
+                <button onclick="toggleRulesCard()" class="w-full flex items-center justify-between text-left">
+                    <div class="flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-lg bg-blue-600 text-white font-bold text-sm flex items-center justify-center">?</span>
+                        <h3 class="font-extrabold text-blue-950 text-sm sm:text-base">
+                            How Prim's Algorithm Works
+                        </h3>
+                    </div>
+                    <span id="rules-toggle-text" class="text-xs font-bold text-blue-700 bg-blue-100 px-2.5 py-1 rounded-lg">
+                        Hide
+                    </span>
+                </button>
+
+                <div id="rules-content" class="mt-3 space-y-2.5 text-sm text-blue-950">
+                    <div class="flex items-start gap-2.5 bg-white/80 p-2.5 rounded-xl border border-blue-100">
+                        <span class="w-6 h-6 rounded-full bg-emerald-600 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
+                        <p><strong>Start at the green node:</strong> Your network begins at the glowing <span class="font-bold text-emerald-700">START</span> circle.</p>
+                    </div>
+                    <div class="flex items-start gap-2.5 bg-white/80 p-2.5 rounded-xl border border-blue-100">
+                        <span class="w-6 h-6 rounded-full bg-blue-600 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
+                        <p><strong>Look at connected edges:</strong> Find all lines touching a <span class="font-bold text-emerald-700">green visited node</span> that reach an <span class="font-bold text-slate-700">unvisited node</span>.</p>
+                    </div>
+                    <div class="flex items-start gap-2.5 bg-white/80 p-2.5 rounded-xl border border-blue-100">
+                        <span class="w-6 h-6 rounded-full bg-amber-500 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
+                        <p><strong>Pick the SMALLEST number:</strong> Click the cheapest valid edge. <em>Never connect two green nodes (no loops!).</em></p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Legend Card -->
+            <section class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm hidden lg:block">
+                <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-3">Map Key</h4>
+                <div class="space-y-2 text-xs sm:text-sm font-medium text-slate-700">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-4 h-4 rounded-full bg-emerald-500 border-2 border-emerald-700 inline-block"></span>
+                        <span>Connected (Visited) Node</span>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-4 h-4 rounded-full bg-white border-2 border-slate-400 inline-block"></span>
+                        <span>Not Connected Yet</span>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-6 h-1.5 rounded bg-emerald-500 inline-block"></span>
+                        <span>Chosen MST Edge</span>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-6 h-1.5 rounded border-b-2 border-dashed border-amber-500 inline-block"></span>
+                        <span>Available Edge (Hint Active)</span>
+                    </div>
+                </div>
+            </section>
+        </aside>
+
+        <!-- Right Column: Interactive Graph Canvas & Feedback (8 cols on desktop) -->
+        <section class="lg:col-span-8 flex flex-col gap-4">
+
+            <!-- Dynamic Feedback Banner -->
+            <div id="feedback-banner" class="rounded-2xl border-2 p-3.5 sm:p-4 flex items-center justify-between gap-3 transition-all bg-white border-slate-200 shadow-sm min-h-[68px]">
+                <div class="flex items-center gap-3">
+                    <div id="feedback-icon" class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-extrabold text-lg shrink-0">
+                        👉
+                    </div>
+                    <div>
+                        <p id="feedback-title" class="font-extrabold text-sm sm:text-base text-slate-900">
+                            Your Turn!
+                        </p>
+                        <p id="feedback-message" class="text-xs sm:text-sm text-slate-600">
+                            Click the edge with the smallest weight touching starting node A.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Next Question CTA Button (appears when solved) -->
+                <button id="banner-next-btn" onclick="handleNextAfterWin()" class="hidden shrink-0 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-extrabold text-sm shadow-md transition flex items-center gap-1.5">
+                    <span>Next Question</span>
+                    <span>→</span>
+                </button>
+            </div>
+
+            <!-- Interactive Network Diagram Box -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                <!-- Canvas Toolbar -->
+                <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                    <div class="text-xs font-semibold text-slate-500 flex items-center gap-1.5">
+                        <span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
+                        <span>Click any line (edge) to add it to your tree</span>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <!-- Hint Button -->
+                        <button id="hint-btn" onclick="toggleHint()" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 transition flex items-center gap-1.5 shadow-2xs">
+                            <span>💡</span>
+                            <span id="hint-btn-text">Show Valid Edges</span>
+                        </button>
+
+                        <!-- Reset Current Question Button -->
+                        <button onclick="resetCurrentQuestion()" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 transition flex items-center gap-1.5">
+                            <span>↺</span>
+                            <span>Reset</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Responsive SVG Container -->
+                <div class="relative w-full bg-slate-50/40 flex items-center justify-center p-2 sm:p-4">
+                    <svg id="network-svg" viewBox="0 0 700 440" class="w-full h-auto max-h-[460px] select-none overflow-visible" aria-label="Interactive Network Graph">
+                        <!-- Subtle background grid pattern -->
+                        <defs>
+                            <pattern id="dotGrid" width="28" height="28" patternUnits="userSpaceOnUse">
+                                <circle cx="2" cy="2" r="1.2" fill="#cbd5e1" opacity="0.55" />
+                            </pattern>
+                        </defs>
+                        <rect width="700" height="440" rx="16" fill="url(#dotGrid)" />
+
+                        <!-- Layer 1: Edges -->
+                        <g id="edges-layer"></g>
+
+                        <!-- Layer 2: Nodes -->
+                        <g id="nodes-layer"></g>
+                    </svg>
+                </div>
+
+                <!-- Chosen Edges Trail Footer -->
+                <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center gap-2 text-xs">
+                    <span class="font-bold text-slate-500 uppercase tracking-wider">Edges Picked:</span>
+                    <div id="picked-edges-list" class="flex flex-wrap items-center gap-1.5">
+                        <span class="text-slate-400 italic">None yet — click your first edge above!</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Question Picker Modal (1 to 20 Grid) -->
+    <div id="question-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl border border-slate-200 max-h-[90vh] flex flex-col">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div>
+                    <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">Choose a Question (1–20)</h3>
+                    <p class="text-xs sm:text-sm text-slate-500">Questions get progressively trickier as you move up the tiers.</p>
+                </div>
+                <button onclick="toggleQuestionModal(false)" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center">
+                    ✕
+                </button>
+            </div>
+
+            <div class="overflow-y-auto py-4 space-y-5 pr-1" id="modal-tiers-container">
+                <!-- Populated dynamically with Tiers 1-4 and buttons 1-20 -->
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
+                <button onclick="clearAllProgress()" class="text-xs font-semibold text-rose-600 hover:text-rose-700 underline">
+                    Clear Saved Stars
+                </button>
+                <button onclick="toggleQuestionModal(false)" class="px-5 py-2 rounded-xl bg-slate-900 text-white font-bold text-sm hover:bg-slate-800">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Course Completion Celebration Modal (After Question 20) -->
+    <div id="celebration-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 text-center shadow-2xl border border-slate-200 pop-in">
+            <div class="w-20 h-20 rounded-full bg-amber-100 text-amber-500 text-4xl flex items-center justify-center mx-auto mb-4 shadow-inner">
+                🏆
+            </div>
+            <h2 class="text-2xl font-extrabold text-slate-900 mb-2">
+                Minimum Spanning Tree Master!
+            </h2>
+            <p class="text-sm sm:text-base text-slate-600 mb-5 leading-relaxed">
+                Awesome work! You have completed Question 20 and mastered Prim's Algorithm for finding Minimum Spanning Trees.
+            </p>
+            <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 mb-6">
+                <div class="text-xs font-bold uppercase text-emerald-700">Your Total Progress</div>
+                <div class="text-2xl font-extrabold text-emerald-900 mt-1">
+                    <span id="final-stars-count">20</span> / 20 Questions Completed ★
+                </div>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2.5 justify-center">
+                <button onclick="closeCelebrationAndJump(0)" class="px-5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 font-bold text-sm text-slate-700">
+                    Play Again from Q1
+                </button>
+                <button onclick="document.getElementById('celebration-modal').classList.add('hidden'); document.getElementById('celebration-modal').classList.remove('flex');" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 font-bold text-sm text-white shadow-md">
+                    Review Board
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * 20 CAREFULLY DESIGNED MINIMUM SPANNING TREE QUESTIONS (PRIM'S ALGORITHM)
+         * ============================================================================
+         * Every graph has been mathematically verified to be connected, well-spaced on a
+         * 700x440 SVG coordinate space, and balanced for Year 8 Support progression.
+         */
+        const QUESTIONS = [
+            // ========================================================================
+            // TIER 1: WARM-UP (Questions 1–5)
+            // 4–5 nodes, 5–7 edges, small distinct weights, clear visual shapes
+            // ========================================================================
+            {
+                id: 1,
+                tier: 1,
+                tierName: "Tier 1: Warm-Up",
+                title: "1. Four Towns Triangle",
+                story: "Connect all 4 towns using the shortest total road length. Start at town A.",
+                unit: "km",
+                startNode: "A",
+                nodes: [
+                    { id: "A", x: 160, y: 220 },
+                    { id: "B", x: 350, y: 95 },
+                    { id: "C", x: 350, y: 345 },
+                    { id: "D", x: 540, y: 220 }
+                ],
+                edges: [
+                    { u: "A", v: "B", w: 3 },
+                    { u: "A", v: "C", w: 5 },
+                    { u: "B", v: "C", w: 2 },
+                    { u: "B", v: "D", w: 6 },
+                    { u: "C", v: "D", w: 4 }
+                ]
+            },
+            {
+                id: 2,
+                tier: 1,
+                tierName: "Tier 1: Warm-Up",
+                title: "2. The Diamond Park",
+                story: "Connect all 4 park shelters with footpaths using the fewest metres of paving. Start at A.",
+                unit: "m",
+                startNode: "A",
+                nodes: [
+                    { id: "A", x: 350, y: 75 },
+                    { id: "B", x: 175, y: 220 },
+                    { id: "C", x: 525, y: 220 },
+                    { id: "D", x: 350, y: 365 }
+                ],
+                edges: [
+                    { u: "A", v: "B", w: 4 },
+                    { u: "A", v: "C", w: 2 },
+                    { u: "B", v: "C", w: 5 },
+                    { u: "B", v: "D", w: 3 },
+                    { u: "C", v: "D", w: 7 }
+                ]
+            },
+            {
+                id: 3,
+                tier: 1,
+                tierName: "Tier 1: Warm-Up",
+                title: "3. The House Frame",
+                story: "Connect all 5 power points (A to E) with the shortest total wire. Start at A.",
+                unit: "m",
+                startNode: "A",
+                nodes: [
+                    { id: "A", x: 180, y: 340 },
+                    { id: "B", x: 180, y: 180 },
+                    { id: "C", x: 350, y: 75 },
+                    { id: "D", x: 520, y: 180 },
+                    { id: "E", x: 520, y: 340 }
+                ],
+                edges: [
+                    { u: "A", v: "B", w: 4 },
+                    { u: "B", v: "C", w: 3 },
+                    { u: "C", v: "D", w: 5 },
+                    { u: "D", v: "E", w: 2 },
+                    { u: "B", v: "D", w: 6 },
+                    { u: "A", v: "E", w: 8 }
+                ]
+            },
+            {
+                id: 4,
+                tier: 1,
+                tierName: "Tier 1: Warm-Up",
+                title: "4. Kite Network",
+                story: "Link all 5 computer stations together using the least cable length. Start at A.",
+                unit: "m",
+                startNode: "A",
+                nodes: [
+                    { id: "A", x: 140, y: 220 },
+                    { id: "B", x: 310, y: 90 },
+                    { id: "C", x: 310, y: 350 },
+                    { id: "D", x: 460, y: 220 },
+                    { id: "E", x: 585, y: 220 }
+                ],
+                edges: [
+                    { u: "A", v: "B", w: 6 },
+                    { u: "A", v: "C", w: 2 },
+                    { u: "B", v: "C", w: 3 },
+                    { u: "B", v: "D", w: 4 },
+                    { u: "C", v: "D", w: 7 },
+                    { u: "D", v: "E", w: 5 }
+                ]
+            },
+            {
+                id: 5,
+                tier: 1,
+                tierName: "Tier 1: Warm-Up",
+                title: "5. The Pentagon Loop",
+                story: "Connect all 5 campsites with water pipes. Watch out for loops! Start at A.",
+                unit: "m",
+                startNode: "A",
+                nodes: [
+                    { id: "A", x: 350, y: 70 },
+                    { id: "B", x: 530, y: 185 },
+                    { id: "C", x: 465, y: 365 },
+                    { id: "D", x: 235, y: 365 },
+                    { id: "E", x: 170, y: 185 }
+                ],
+                edges: [
+                    { u: "A", v: "B", w: 5 },
+                    { u: "A", v: "E", w: 3 },
+                    { u: "B", v: "C", w: 4 },
+                    { u: "C", v: "D", w: 2 },
+                    { u: "D", v: "E", w: 6 },
+                    { u: "E", v: "B", w: 7 },
+                    { u: "A", v: "C", w: 9 }
+                ]
+            },
+
+            // ========================================================================
+            // TIER 2: GETTING GOING (Questions 6–10)
+            // 5–6 nodes, 7–9 edges, cycle traps & tempting disconnected cheap edges
+            // ========================================================================
+            {
+                id: 6,
+                tier: 2,
+                tierName: "Tier 2: Getting Going",
+                title: "6. Watch Out for Tempting Traps!",
+                story: "There is a tiny '1' on the right, but you MUST grow from your connected green tree! Start at A.",
+                unit: "km",
+                startNode: "A",
+                nodes: [
+                    { id: "A", x: 135, y: 220 },
+                    { id: "B", x: 290, y: 100 },
+                    { id: "C", x: 290, y: 340 },
+                    { id: "D", x: 455, y: 100 },
+                    { id: "E", x: 455, y: 340 },
+                    { id: "F", x: 585, y: 220 }
+                ],
+                edges: [
+                    { u: "A", v: "B", w: 4 },
+                    { u: "A", v: "C", w: 6 },
+                    { u: "B", v: "C", w: 3 },
+                    { u: "B", v: "D", w: 5 },
+                    { u: "C", v: "E", w: 7 },
+                    { u: "D", v: "E", w: 2 },
+                    { u: "D", v: "F", w: 8 },
+                    { u: "E", v: "F", w: 1 }
+                ]
+            },
+            {
+                id: 7,
+                tier: 2,
+                tierName: "Tier 2: Getting Going",
+                title: "7. The Wheel Hub",
+                story: "Connect the central hub C and all 5 outer stations using minimum fibre cable. Start at A.",
+                unit: "m",
+                startNode: "A",
+                nodes: [
+                    { id: "A", x: 155, y: 135 },
+                    { id: "B", x: 350, y: 75 },
+                    { id: "C", x: 350, y: 230 },
+                    { id: "D", x: 545, y: 135 },
+                    { id: "E", x: 510, y: 355 },
+                    { id: "F", x: 190, y: 355 }
+                ],
+                edges: [
+                    { u: "A", v: "B", w: 5 },
+                    { u: "A", v: "C", w: 3 },
+                    { u: "A", v: "F", w: 7 },
+                    { u: "B", v: "C", w: 4 },
+                    { u: "B", v: "D", w: 6 },
+                    { u: "C", v: "D", w: 2 },
+                    { u: "C", v: "E", w: 5 },
+                    { u: "C", v: "F", w: 8 },
+                    { u: "E", v: "F", w: 3 }
+                ]
+            },
+            {
+                id: 8,
+                tier: 2,
+                tierName: "Tier 2: Getting Going",
+                title: "8. Twin Bridges",
+                story: "Connect both sides of the river with the cheapest bridge and road network. Start at A.",
+                unit: "km",
+                startNode: "A",
+                nodes: [
+                    { id: "A", x: 145, y: 110 },
+                    { id: "B", x: 145, y: 330 },
+                    { id: "C", x: 350, y: 110 },
+                    { id: "D", x: 350, y: 330 },
+                    { id: "E", x: 555, y: 110 },
+                    { id: "F", x: 555, y: 330 }
+                ],
+                edges: [
+                    { u: "A", v: "B", w: 2 },
+                    { u: "A", v: "C", w: 6 },
+                    { u: "B", v: "C", w: 4 },
+                    { u: "B", v: "D", w: 7 },
+                    { u: "C", v: "D", w: 3 },
+                    { u: "C", v: "E", w: 5 },
+                    { u: "D", v: "F", w: 8 },
+                    { u: "E", v: "F", w: 2 }
+                ]
+            },
+            {
+                id: 9,
+                tier: 2,
+                tierName: "Tier 2: Getting Going",
+                title: "9. The Hexagon Garden",
+                story: "Lay sprinkler pipes to reach all 6 garden beds (A to F) with minimum pipe length. Start at A.",
+                unit: "m",
+                startNode: "A",
+                nodes: [
+                    { id: "A", x: 245, y: 80 },
+                    { id: "B", x: 455, y: 80 },
+                    { id: "C", x: 565, y: 220 },
+                    { id: "D", x: 455, y: 360 },
+                    { id: "E", x: 245, y: 360 },
+                    { id: "F", x: 135, y: 220 }
+                ],
+                edges: [
+                    { u: "A", v: "B", w: 7 },
+                    { u: "A", v: "F", w: 3 },
+                    { u: "F", v: "E", w: 4 },
+                    { u: "F", v: "B", w: 5 },
+                    { u: "B", v: "C", w: 2 },
+                    { u: "E", v: "D", w: 6 },
+                    { u: "C", v: "D", w: 3 },
+                    { u: "B", v: "E", w: 8 }
+                ]
+            },
+            {
+                id: 10,
+                tier: 2,
+                tierName: "Tier 2: Getting Going",
+                title: "10. Zig-Zag Valley",
+                story: "Find the minimum spanning tree across 6 mountain huts. Don't create any loops! Start at A.",
+                unit: "km",
+                startNode: "A",
+                nodes: [
+                    { id: "A", x: 125, y: 220 },
+                    { id: "B", x: 255, y: 95 },
+                    { id: "C", x: 255, y: 345 },
+                    { id: "D", x: 425, y: 95 },
+                    { id: "E", x: 425, y: 345 },
+                    { id: "F", x: 575, y: 220 }
+                ],
+                edges: [
+                    { u: "A", v: "B", w: 5 },
+                    { u: "A", v: "C", w: 4 },
+                    { u: "B", v: "C", w: 2 },
+                    { u: "B", v: "D", w: 6 },
+                    { u: "C", v: "D", w: 3 },
+                    { u: "C", v: "E", w: 8 },
+                    { u: "D", v: "E", w: 4 },
+                    { u: "D", v: "F", w: 7 },
+                    { u: "E", v: "F", w: 3 }
+                ]
+            },
+
+            // ========================================================================
+            // TIER 3: CHALLENGE ZONE (Questions 11–15)
+            // 6–7 nodes, 9–11 edges, two-digit weights, equal-weight tie choices
+            // ========================================================================
+            {
+                id: 11,
+                tier: 3,
+                tierName: "Tier 3: Challenge Zone",
+                title: "11. Equal Choices (Tie-Breaker!)",
+                story: "Sometimes two edges tie for the smallest weight—either one works! Connect all 6 nodes from A.",
+                unit: "m",
+                startNode: "A",
+                nodes: [
+                    { id: "A", x: 140, y: 120 },
+                    { id: "B", x: 350, y: 80 },
+                    { id: "C", x: 560, y: 120 },
+                    { id: "D", x: 140, y: 330 },
+                    { id: "E", x: 350, y: 360 },
+                    { id: "F", x: 560, y: 330 }
+                ],
+                edges: [
+                    { u: "A", v: "B", w: 10 },
+                    { u: "A", v: "D", w: 10 },
+                    { u: "B", v: "D", w: 14 },
+                    { u: "B", v: "E", w: 8 },
+                    { u: "B", v: "C", w: 12 },
+                    { u: "D", v: "E", w: 15 },
+                    { u: "E", v: "C", w: 9 },
+                    { u: "E", v: "F", w: 11 },
+                    { u: "C", v: "F", w: 7 }
+                ]
+            },
+            {
+                id: 12,
+                tier: 3,
+                tierName: "Tier 3: Challenge Zone",
+                title: "12. Seven-Node Web",
+                story: "Connect all 7 nodes (A to G) using the smallest total weight. Keep checking ALL green nodes! Start at A.",
+                unit: "km",
+                startNode: "A",
+                nodes: [
+                    { id: "A", x: 120, y: 220 },
+                    { id: "B", x: 250, y: 95 },
+                    { id: "C", x: 250, y: 345 },
+                    { id: "D", x: 380, y: 220 },
+                    { id: "E", x: 510, y: 95 },
+                    { id: "F", x: 510, y: 345 },
+                    { id: "G", x: 610, y: 220 }
+                ],
+                edges: [
+                    { u: "A", v: "B", w: 8 },
+                    { u: "A", v: "C", w: 6 },
+                    { u: "B", v: "D", w: 5 },
+                    { u: "C", v: "D", w: 9 },
+                    { u: "B", v: "E", w: 12 },
+                    { u: "D", v: "E", w: 4 },
+                    { u: "D", v: "F", w: 7 },
+                    { u: "C", v: "F", w: 11 },
+                    { u: "E", v: "G", w: 6 },
+                    { u: "F", v: "G", w: 3 }
+                ]
+            },
+            {
+                id: 13,
+                tier: 3,
+                tierName: "Tier 3: Challenge Zone",
+                title: "13. Backtrack Branching",
+                story: "You may need to branch back from an earlier green node! Connect all 7 nodes starting at A.",
+                unit: "m",
+                startNode: "A",
+                nodes: [
+                    { id: "A", x: 350, y: 220 },
+                    { id: "B", x: 200, y: 100 },
+                    { id: "C", x: 500, y: 100 },
+                    { id: "D", x: 565, y: 265 },
+                    { id: "E", x: 430, y: 375 },
+                    { id: "F", x: 270, y: 375 },
+                    { id: "G", x: 135, y: 265 }
+                ],
+                edges: [
+                    { u: "A", v: "B", w: 12 },
+                    { u: "A", v: "C", w: 7 },
+                    { u: "A", v: "E", w: 15 },
+                    { u: "A", v: "G", w: 9 },
+                    { u: "B", v: "C", w: 14 },
+                    { u: "C", v: "D", w: 6 },
+                    { u: "D", v: "E", w: 11 },
+                    { u: "E", v: "F", w: 8 },
+                    { u: "F", v: "G", w: 10 },
+                    { u: "B", v: "G", w: 13 }
+                ]
+            },
+            {
+                id: 14,
+                tier: 3,
+                tierName: "Tier 3: Challenge Zone",
+                title: "14. High-Voltage Grid",
+                story: "Connect 7 substations with the cheapest power lines. Beware of 2-digit cycle traps! Start at A.",
+                unit: "km",
+                startNode: "A",
+                nodes: [
+                    { id: "A", x: 130, y: 110 },
+                    { id: "B", x: 330, y: 80 },
+                    { id: "C", x: 550, y: 110 },
+                    { id: "D", x: 230, y: 230 },
+                    { id: "E", x: 460, y: 230 },
+                    { id: "F", x: 150, y: 360 },
+                    { id: "G", x: 530, y: 360 }
+                ],
+                edges: [
+                    { u: "A", v: "B", w: 16 },
+                    { u: "A", v: "D", w: 11 },
+                    { u: "A", v: "F", w: 19 },
+                    { u: "B", v: "D", w: 13 },
+                    { u: "B", v: "C", w: 15 },
+                    { u: "D", v: "E", w: 10 },
+                    { u: "D", v: "F", w: 12 },
+                    { u: "C", v: "E", w: 9 },
+                    { u: "E", v: "G", w: 14 },
+                    { u: "F", v: "G", w: 22 }
+                ]
+            },
+            {
+                id: 15,
+                tier: 3,
+                tierName: "Tier 3: Challenge Zone",
+                title: "15. Harbour Ferries",
+                story: "Design the lowest-cost ferry route linking all 7 island wharves. Start at wharf A.",
+                unit: "km",
+                startNode: "A",
+                nodes: [
+                    { id: "A", x: 120, y: 280 },
+                    { id: "B", x: 220, y: 110 },
+                    { id: "C", x: 350, y: 230 },
+                    { id: "D", x: 350, y: 375 },
+                    { id: "E", x: 480, y: 110 },
+                    { id: "F", x: 580, y: 280 },
+                    { id: "G", x: 480, y: 375 }
+                ],
+                edges: [
+                    { u: "A", v: "B", w: 14 },
+                    { u: "A", v: "D", w: 9 },
+                    { u: "B", v: "C", w: 8 },
+                    { u: "B", v: "E", w: 17 },
+                    { u: "C", v: "D", w: 11 },
+                    { u: "C", v: "E", w: 7 },
+                    { u: "C", v: "F", w: 15 },
+                    { u: "D", v: "G", w: 12 },
+                    { u: "E", v: "F", w: 10 },
+                    { u: "F", v: "G", w: 6 }
+                ]
+            },
+
+            // ========================================================================
+            // TIER 4: MASTER BUILDER (Questions 16–20)
+            // 7–8 nodes, 11–13 edges, real-world scenarios requiring full-graph focus
+            // ========================================================================
+            {
+                id: 16,
+                tier: 4,
+                tierName: "Tier 4: Master Builder",
+                title: "16. School Wi-Fi Network",
+                story: "Connect all 7 school buildings (A = Server Room) using the least fibre-optic cable.",
+                unit: "m",
+                startNode: "A",
+                nodes: [
+                    { id: "A", x: 125, y: 130 },
+                    { id: "B", x: 310, y: 80 },
+                    { id: "C", x: 520, y: 95 },
+                    { id: "D", x: 140, y: 330 },
+                    { id: "E", x: 330, y: 235 },
+                    { id: "F", x: 340, y: 370 },
+                    { id: "G", x: 565, y: 285 }
+                ],
+                edges: [
+                    { u: "A", v: "B", w: 18 },
+                    { u: "A", v: "D", w: 14 },
+                    { u: "A", v: "E", w: 12 },
+                    { u: "B", v: "C", w: 15 },
+                    { u: "B", v: "E", w: 11 },
+                    { u: "D", v: "E", w: 16 },
+                    { u: "D", v: "F", w: 10 },
+                    { u: "E", v: "F", w: 13 },
+                    { u: "E", v: "G", w: 19 },
+                    { u: "C", v: "G", w: 9 },
+                    { u: "F", v: "G", w: 17 }
+                ]
+            },
+            {
+                id: 17,
+                tier: 4,
+                tierName: "Tier 4: Master Builder",
+                title: "17. City Bike Lanes",
+                story: "Build safe cycle paths connecting all 8 train stations (A to H) for the lowest cost.",
+                unit: "km",
+                startNode: "A",
+                nodes: [
+                    { id: "A", x: 115, y: 220 },
+                    { id: "B", x: 235, y: 95 },
+                    { id: "C", x: 235, y: 345 },
+                    { id: "D", x: 365, y: 175 },
+                    { id: "E", x: 365, y: 295 },
+                    { id: "F", x: 495, y: 95 },
+                    { id: "G", x: 495, y: 345 },
+                    { id: "H", x: 605, y: 220 }
+                ],
+                edges: [
+                    { u: "A", v: "B", w: 7 },
+                    { u: "A", v: "C", w: 9 },
+                    { u: "B", v: "D", w: 6 },
+                    { u: "B", v: "F", w: 14 },
+                    { u: "C", v: "E", w: 5 },
+                    { u: "C", v: "G", w: 12 },
+                    { u: "D", v: "E", w: 4 },
+                    { u: "D", v: "F", w: 8 },
+                    { u: "E", v: "G", w: 10 },
+                    { u: "F", v: "H", w: 6 },
+                    { u: "G", v: "H", w: 7 }
+                ]
+            },
+            {
+                id: 18,
+                tier: 4,
+                tierName: "Tier 4: Master Builder",
+                title: "18. Town Water Supply",
+                story: "Pump clean water from Reservoir A to all 7 neighbourhoods (B to H) using minimum pipe.",
+                unit: "km",
+                startNode: "A",
+                nodes: [
+                    { id: "A", x: 120, y: 115 },
+                    { id: "B", x: 120, y: 335 },
+                    { id: "C", x: 280, y: 220 },
+                    { id: "D", x: 350, y: 85 },
+                    { id: "E", x: 350, y: 365 },
+                    { id: "F", x: 500, y: 160 },
+                    { id: "G", x: 500, y: 295 },
+                    { id: "H", x: 605, y: 220 }
+                ],
+                edges: [
+                    { u: "A", v: "B", w: 15 },
+                    { u: "A", v: "C", w: 11 },
+                    { u: "A", v: "D", w: 18 },
+                    { u: "B", v: "C", w: 9 },
+                    { u: "B", v: "E", w: 14 },
+                    { u: "C", v: "D", w: 12 },
+                    { u: "C", v: "E", w: 10 },
+                    { u: "D", v: "F", w: 8 },
+                    { u: "E", v: "G", w: 13 },
+                    { u: "F", v: "G", w: 7 },
+                    { u: "F", v: "H", w: 16 },
+                    { u: "G", v: "H", w: 6 }
+                ]
+            },
+            {
+                id: 19,
+                tier: 4,
+                tierName: "Tier 4: Master Builder",
+                title: "19. Theme Park Monorail",
+                story: "Connect all 8 theme park rides (A = Main Gate) with the shortest monorail track.",
+                unit: "m",
+                startNode: "A",
+                nodes: [
+                    { id: "A", x: 350, y: 375 },
+                    { id: "B", x: 175, y: 325 },
+                    { id: "C", x: 125, y: 170 },
+                    { id: "D", x: 260, y: 75 },
+                    { id: "E", x: 440, y: 75 },
+                    { id: "F", x: 575, y: 170 },
+                    { id: "G", x: 525, y: 325 },
+                    { id: "H", x: 350, y: 220 }
+                ],
+                edges: [
+                    { u: "A", v: "B", w: 16 },
+                    { u: "A", v: "G", w: 14 },
+                    { u: "A", v: "H", w: 12 },
+                    { u: "B", v: "C", w: 11 },
+                    { u: "B", v: "H", w: 15 },
+                    { u: "C", v: "D", w: 13 },
+                    { u: "C", v: "H", w: 9 },
+                    { u: "D", v: "E", w: 10 },
+                    { u: "D", v: "H", w: 17 },
+                    { u: "E", v: "F", w: 8 },
+                    { u: "E", v: "H", w: 14 },
+                    { u: "F", v: "G", w: 12 },
+                    { u: "G", v: "H", w: 18 }
+                ]
+            },
+            {
+                id: 20,
+                tier: 4,
+                tierName: "Tier 4: Master Builder",
+                title: "20. Regional Rail Challenge (Final Boss!)",
+                story: "Connect all 8 regional cities (A to H) using the lowest possible total track cost. You've got this!",
+                unit: "km",
+                startNode: "A",
+                nodes: [
+                    { id: "A", x: 115, y: 120 },
+                    { id: "B", x: 115, y: 320 },
+                    { id: "C", x: 265, y: 80 },
+                    { id: "D", x: 265, y: 220 },
+                    { id: "E", x: 265, y: 360 },
+                    { id: "F", x: 445, y: 120 },
+                    { id: "G", x: 445, y: 320 },
+                    { id: "H", x: 590, y: 220 }
+                ],
+                edges: [
+                    { u: "A", v: "C", w: 14 },
+                    { u: "A", v: "D", w: 11 },
+                    { u: "A", v: "B", w: 19 },
+                    { u: "B", v: "D", w: 13 },
+                    { u: "B", v: "E", w: 10 },
+                    { u: "C", v: "D", w: 9 },
+                    { u: "C", v: "F", w: 16 },
+                    { u: "D", v: "E", w: 15 },
+                    { u: "D", v: "F", w: 12 },
+                    { u: "D", v: "G", w: 17 },
+                    { u: "E", v: "G", w: 8 },
+                    { u: "F", v: "G", w: 11 },
+                    { u: "F", v: "H", w: 14 },
+                    { u: "G", v: "H", w: 7 }
+                ]
+            }
+        ];
+
+        /**
+         * ============================================================================
+         * APPLICATION STATE & PERSISTENCE
+         * ============================================================================
+         */
+        const STORAGE_KEY = "y8_mst_prims_completed_v1";
+
+        let state = {
+            currentIndex: 0,
+            visitedNodes: new Set(),
+            chosenEdges: [], // Array of edge indices in current question
+            showHint: false,
+            isSolved: false,
+            rulesVisible: true,
+            completedSet: new Set()
+        };
+
+        // Load saved completed question IDs from localStorage safely
+        function loadProgress() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) {
+                        state.completedSet = new Set(parsed);
+                    }
+                }
+            } catch (err) {
+                console.warn("Could not load saved progress:", err);
+            }
+        }
+
+        function saveProgress() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify([...state.completedSet]));
+            } catch (err) {
+                console.warn("Could not save progress:", err);
+            }
+        }
+
+        /**
+         * ============================================================================
+         * PRIM'S ALGORITHM LOGIC & DIAGNOSTIC ENGINE
+         * ============================================================================
+         */
+        function getCurrentQuestion() {
+            return QUESTIONS[state.currentIndex];
+        }
+
+        // Returns all valid frontier edges (one endpoint visited, the other unvisited)
+        function getValidFrontierEdges(q, visitedSet) {
+            const frontier = [];
+            q.edges.forEach((edge, idx) => {
+                const uVisited = visitedSet.has(edge.u);
+                const vVisited = visitedSet.has(edge.v);
+                if ((uVisited && !vVisited) || (!uVisited && vVisited)) {
+                    frontier.push({ edge, idx });
+                }
+            });
+            return frontier;
+        }
+
+        // Finds the minimum weight among currently available frontier edges
+        function getMinFrontierWeight(frontier) {
+            if (frontier.length === 0) return Infinity;
+            return Math.min(...frontier.map(item => item.edge.w));
+        }
+
+        // Handle student clicking an edge
+        function handleEdgeClick(edgeIndex) {
+            if (state.isSolved) return;
+
+            const q = getCurrentQuestion();
+            const edge = q.edges[edgeIndex];
+            const uVisited = state.visitedNodes.has(edge.u);
+            const vVisited = state.visitedNodes.has(edge.v);
+
+            // Case 1: Edge already chosen
+            if (state.chosenEdges.includes(edgeIndex)) {
+                setFeedback(
+                    "neutral",
+                    "Already Connected",
+                    `Edge ${edge.u}–${edge.v} is already part of your green tree! Pick a new edge.`
+                );
+                return;
+            }
+
+            // Case 2: Both endpoints already visited -> Creates a cycle (loop)!
+            if (uVisited && vVisited) {
+                triggerEdgeShake(edgeIndex);
+                setFeedback(
+                    "error",
+                    "Watch out for loops!",
+                    `Both ${edge.u} and ${edge.v} are already green. Connecting them makes a loop (cycle), which isn't allowed in a tree.`
+                );
+                return;
+            }
+
+            // Case 3: Neither endpoint is visited -> Disconnected from current Prim tree!
+            if (!uVisited && !vVisited) {
+                triggerEdgeShake(edgeIndex);
+                const visitedList = [...state.visitedNodes].join(", ");
+                setFeedback(
+                    "error",
+                    "Not connected to your tree yet!",
+                    `Edge ${edge.u}–${edge.v} doesn't touch any of your green nodes (${visitedList}). Pick an edge touching a green node.`
+                );
+                return;
+            }
+
+            // Case 4: Valid frontier edge — now check if its weight is the MINIMUM available
+            const frontier = getValidFrontierEdges(q, state.visitedNodes);
+            const minWeight = getMinFrontierWeight(frontier);
+
+            if (edge.w > minWeight) {
+                triggerEdgeShake(edgeIndex);
+                setFeedback(
+                    "warning",
+                    "There is a cheaper edge available!",
+                    `Edge ${edge.u}–${edge.v} (${edge.w}${q.unit}) touches your green network, but there is an edge with a smaller weight than ${edge.w}. Look closely at all edges touching your green nodes!`
+                );
+                return;
+            }
+
+            // Case 5: CORRECT CHOICE! (Matches minWeight — handles ties gracefully)
+            const newNode = uVisited ? edge.v : edge.u;
+            state.visitedNodes.add(newNode);
+            state.chosenEdges.push(edgeIndex);
+
+            // Check if all nodes in the graph are now connected
+            if (state.visitedNodes.size === q.nodes.length) {
+                state.isSolved = true;
+                state.showHint = false;
+                state.completedSet.add(q.id);
+                saveProgress();
+
+                const totalWeight = getTotalChosenWeight();
+                setFeedback(
+                    "success",
+                    `Awesome! Question ${q.id} Complete!`,
+                    `You connected all ${q.nodes.length} nodes with a Minimum Spanning Tree total weight of ${totalWeight}${q.unit}!`
+                );
+            } else {
+                setFeedback(
+                    "success",
+                    `Spot on! +${edge.w}${q.unit}`,
+                    `Great choice! ${edge.u}–${edge.v} (weight ${edge.w}) is the smallest connected edge. Node ${newNode} is now part of your network!`
+                );
+            }
+
+            renderAll();
+        }
+
+        function getTotalChosenWeight() {
+            const q = getCurrentQuestion();
+            return state.chosenEdges.reduce((sum, idx) => sum + q.edges[idx].w, 0);
+        }
+
+        /**
+         * ============================================================================
+         * QUESTION NAVIGATION & CONTROLS
+         * ============================================================================
+         */
+        function loadQuestion(index) {
+            state.currentIndex = Math.max(0, Math.min(QUESTIONS.length - 1, index));
+            const q = getCurrentQuestion();
+
+            state.visitedNodes = new Set([q.startNode]);
+            state.chosenEdges = [];
+            state.showHint = false;
+            state.isSolved = false;
+
+            setFeedback(
+                "info",
+                `Start at Node ${q.startNode}`,
+                `Look at all edges touching ${q.startNode} and click the one with the SMALLEST weight.`
+            );
+
+            renderAll();
+        }
+
+        function resetCurrentQuestion() {
+            loadQuestion(state.currentIndex);
+        }
+
+        function changeQuestion(delta) {
+            const nextIdx = state.currentIndex + delta;
+            if (nextIdx >= 0 && nextIdx < QUESTIONS.length) {
+                loadQuestion(nextIdx);
+            }
+        }
+
+        function handleNextAfterWin() {
+            if (state.currentIndex < QUESTIONS.length - 1) {
+                loadQuestion(state.currentIndex + 1);
+            } else {
+                // Finished Question 20! Show celebration modal
+                document.getElementById("final-stars-count").textContent = state.completedSet.size;
+                const modal = document.getElementById("celebration-modal");
+                modal.classList.remove("hidden");
+                modal.classList.add("flex");
+            }
+        }
+
+        function closeCelebrationAndJump(idx) {
+            const modal = document.getElementById("celebration-modal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+            loadQuestion(idx);
+        }
+
+        function toggleHint() {
+            if (state.isSolved) return;
+            state.showHint = !state.showHint;
+            renderGraph();
+            updateHintButtonUI();
+        }
+
+        function toggleRulesCard() {
+            state.rulesVisible = !state.rulesVisible;
+            const content = document.getElementById("rules-content");
+            const toggleText = document.getElementById("rules-toggle-text");
+            if (state.rulesVisible) {
+                content.classList.remove("hidden");
+                toggleText.textContent = "Hide";
+            } else {
+                content.classList.add("hidden");
+                toggleText.textContent = "Show";
+            }
+        }
+
+        function toggleQuestionModal(show) {
+            const modal = document.getElementById("question-modal");
+            if (show) {
+                renderQuestionModalGrid();
+                modal.classList.remove("hidden");
+                modal.classList.add("flex");
+            } else {
+                modal.classList.add("hidden");
+                modal.classList.remove("flex");
+            }
+        }
+
+        function clearAllProgress() {
+            state.completedSet.clear();
+            saveProgress();
+            renderQuestionModalGrid();
+            renderHeaderAndMeta();
+        }
+
+        /**
+         * ============================================================================
+         * FEEDBACK & VISUAL ANIMATIONS
+         * ============================================================================
+         */
+        function setFeedback(type, title, message) {
+            const banner = document.getElementById("feedback-banner");
+            const icon = document.getElementById("feedback-icon");
+            const titleEl = document.getElementById("feedback-title");
+            const msgEl = document.getElementById("feedback-message");
+            const nextBtn = document.getElementById("banner-next-btn");
+
+            // Reset classes
+            banner.className = "rounded-2xl border-2 p-3.5 sm:p-4 flex items-center justify-between gap-3 transition-all shadow-sm min-h-[68px] pop-in";
+            icon.className = "w-9 h-9 rounded-xl flex items-center justify-center font-extrabold text-lg shrink-0";
+
+            if (type === "success") {
+                banner.classList.add("bg-emerald-50", "border-emerald-400");
+                icon.classList.add("bg-emerald-600", "text-white");
+                icon.textContent = "✓";
+                titleEl.className = "font-extrabold text-sm sm:text-base text-emerald-950";
+                msgEl.className = "text-xs sm:text-sm text-emerald-800 font-medium";
+            } else if (type === "error") {
+                banner.classList.add("bg-rose-50", "border-rose-400");
+                icon.classList.add("bg-rose-600", "text-white");
+                icon.textContent = "✕";
+                titleEl.className = "font-extrabold text-sm sm:text-base text-rose-950";
+                msgEl.className = "text-xs sm:text-sm text-rose-800 font-medium";
+            } else if (type === "warning") {
+                banner.classList.add("bg-amber-50", "border-amber-400");
+                icon.classList.add("bg-amber-500", "text-white");
+                icon.textContent = "!";
+                titleEl.className = "font-extrabold text-sm sm:text-base text-amber-950";
+                msgEl.className = "text-xs sm:text-sm text-amber-900 font-medium";
+            } else {
+                banner.classList.add("bg-white", "border-slate-200");
+                icon.classList.add("bg-blue-100", "text-blue-700");
+                icon.textContent = "👉";
+                titleEl.className = "font-extrabold text-sm sm:text-base text-slate-900";
+                msgEl.className = "text-xs sm:text-sm text-slate-600";
+            }
+
+            titleEl.textContent = title;
+            msgEl.textContent = message;
+
+            if (state.isSolved) {
+                nextBtn.classList.remove("hidden");
+                nextBtn.innerHTML = state.currentIndex === QUESTIONS.length - 1
+                    ? `<span>Finish!</span> <span>🏆</span>`
+                    : `<span>Next Question</span> <span>→</span>`;
+            } else {
+                nextBtn.classList.add("hidden");
+            }
+        }
+
+        function triggerEdgeShake(edgeIndex) {
+            const el = document.getElementById(`edge-group-${edgeIndex}`);
+            if (!el) return;
+            el.classList.remove("shake-anim");
+            void el.offsetWidth; // Force reflow
+            el.classList.add("shake-anim");
+        }
+
+        /**
+         * ============================================================================
+         * RENDERING ENGINE (SVG NETWORK + UI PANELS)
+         * ============================================================================
+         */
+        function renderAll() {
+            renderHeaderAndMeta();
+            renderGraph();
+            renderPickedEdgesTrail();
+            updateHintButtonUI();
+        }
+
+        function updateHintButtonUI() {
+            const btn = document.getElementById("hint-btn");
+            const txt = document.getElementById("hint-btn-text");
+            if (state.isSolved) {
+                btn.disabled = true;
+                btn.classList.add("opacity-40", "cursor-not-allowed");
+                txt.textContent = "Show Valid Edges";
+            } else {
+                btn.disabled = false;
+                btn.classList.remove("opacity-40", "cursor-not-allowed");
+                if (state.showHint) {
+                    btn.classList.remove("bg-amber-50", "text-amber-900");
+                    btn.classList.add("bg-amber-400", "text-slate-950");
+                    txt.textContent = "Hide Valid Edges";
+                } else {
+                    btn.classList.add("bg-amber-50", "text-amber-900");
+                    btn.classList.remove("bg-amber-400", "text-slate-950");
+                    txt.textContent = "Show Valid Edges";
+                }
+            }
+        }
+
+        function renderHeaderAndMeta() {
+            const q = getCurrentQuestion();
+
+            // Header buttons & counts
+            document.getElementById("completed-count").textContent = state.completedSet.size;
+            document.getElementById("header-q-label").textContent = `Question ${q.id} of ${QUESTIONS.length}`;
+            document.getElementById("prev-btn").disabled = state.currentIndex === 0;
+            document.getElementById("next-btn").disabled = state.currentIndex === QUESTIONS.length - 1;
+
+            // Top progress bar strip
+            const strip = document.getElementById("top-progress-strip");
+            strip.innerHTML = QUESTIONS.map((item, idx) => {
+                const isDone = state.completedSet.has(item.id);
+                const isCurrent = idx === state.currentIndex;
+                let bg = "bg-slate-200";
+                if (isDone) bg = "bg-emerald-500";
+                if (isCurrent) bg = isDone ? "bg-emerald-600 ring-2 ring-slate-900 z-10" : "bg-blue-600";
+                return `<button onclick="loadQuestion(${idx})" title="Question ${item.id}: ${item.title}" class="flex-1 h-full ${bg} border-r border-white/60 transition-colors cursor-pointer"></button>`;
+            }).join("");
+
+            // Tier badge styling
+            const tierBadge = document.getElementById("tier-badge");
+            tierBadge.textContent = q.tierName;
+            tierBadge.className = "px-2.5 py-1 rounded-lg text-xs font-extrabold uppercase tracking-wide ";
+            if (q.tier === 1) tierBadge.classList.add("bg-emerald-100", "text-emerald-800");
+            else if (q.tier === 2) tierBadge.classList.add("bg-blue-100", "text-blue-800");
+            else if (q.tier === 3) tierBadge.classList.add("bg-purple-100", "text-purple-800");
+            else tierBadge.classList.add("bg-amber-100", "text-amber-900");
+
+            // Completed badge on question card
+            const compBadge = document.getElementById("q-completed-badge");
+            if (state.completedSet.has(q.id)) {
+                compBadge.classList.remove("hidden");
+            } else {
+                compBadge.classList.add("hidden");
+            }
+
+            // Question Title & Story
+            document.getElementById("question-title").textContent = q.title;
+            document.getElementById("question-story").textContent = q.story;
+
+            // Live Scoreboard
+            document.getElementById("nodes-connected-count").textContent = state.visitedNodes.size;
+            document.getElementById("nodes-total-count").textContent = q.nodes.length;
+            document.getElementById("current-weight").textContent = getTotalChosenWeight();
+            document.getElementById("unit-label").textContent = q.unit;
+        }
+
+        function renderPickedEdgesTrail() {
+            const q = getCurrentQuestion();
+            const container = document.getElementById("picked-edges-list");
+
+            if (state.chosenEdges.length === 0) {
+                container.innerHTML = `<span class="text-slate-400 italic">None yet — click your first edge above!</span>`;
+                return;
+            }
+
+            container.innerHTML = state.chosenEdges.map((edgeIdx, stepNum) => {
+                const e = q.edges[edgeIdx];
+                return `
+                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 font-bold border border-emerald-200">
+                        <span class="text-emerald-600 text-[10px]">#${stepNum + 1}</span>
+                        <span>${e.u}–${e.v}</span>
+                        <span class="bg-emerald-600 text-white px-1.5 py-0.2 rounded text-[11px]">${e.w}</span>
+                    </span>
+                `;
+            }).join("");
+        }
+
+        function renderGraph() {
+            const q = getCurrentQuestion();
+            const edgesLayer = document.getElementById("edges-layer");
+            const nodesLayer = document.getElementById("nodes-layer");
+
+            // Map node ID -> coordinates for fast lookup
+            const nodeMap = {};
+            q.nodes.forEach(n => { nodeMap[n.id] = n; });
+
+            // Identify valid frontier edges if hint is toggled ON
+            const frontierSet = new Set();
+            if (state.showHint && !state.isSolved) {
+                getValidFrontierEdges(q, state.visitedNodes).forEach(item => frontierSet.add(item.idx));
+            }
+
+            // 1. Render Edges
+            edgesLayer.innerHTML = q.edges.map((edge, idx) => {
+                const n1 = nodeMap[edge.u];
+                const n2 = nodeMap[edge.v];
+                const isChosen = state.chosenEdges.includes(idx);
+                const isFrontierHint = frontierSet.has(idx);
+
+                // Midpoint for the weight badge
+                const midX = (n1.x + n2.x) / 2;
+                const midY = (n1.y + n2.y) / 2;
+
+                // Determine visual colors
+                let strokeColor = "#94a3b8"; // Default slate-400
+                let strokeWidth = 4.5;
+                let dashArray = "";
+                let pillBg = "#ffffff";
+                let pillBorder = "#94a3b8";
+                let pillText = "#1e293b";
+
+                if (isChosen) {
+                    strokeColor = "#10b981"; // Vibrant emerald-500
+                    strokeWidth = 6.5;
+                    pillBg = "#059669";
+                    pillBorder = "#047857";
+                    pillText = "#ffffff";
+                } else if (isFrontierHint) {
+                    strokeColor = "#f59e0b"; // Amber-500
+                    strokeWidth = 5.5;
+                    dashArray = "9 6";
+                    pillBg = "#fef3c7";
+                    pillBorder = "#d97706";
+                    pillText = "#92400e";
+                } else if (state.isSolved) {
+                    // Dim unused edges once solved so the Minimum Spanning Tree stands out clearly
+                    strokeColor = "#cbd5e1";
+                    strokeWidth = 3;
+                    dashArray = "5 5";
+                    pillBg = "#f8fafc";
+                    pillBorder = "#cbd5e1";
+                    pillText = "#94a3b8";
+                }
+
+                const groupClasses = [
+                    "edge-group",
+                    isChosen ? "completed-edge" : "",
+                    state.isSolved ? "question-done" : ""
+                ].join(" ");
+
+                return `
+                    <g id="edge-group-${idx}" class="${groupClasses}" onclick="handleEdgeClick(${idx})">
+                        <!-- Wide invisible hit target for easy clicking/tapping -->
+                        <line x1="${n1.x}" y1="${n1.y}" x2="${n2.x}" y2="${n2.y}"
+                              stroke="transparent" stroke-width="28" stroke-linecap="round" />
+
+                        <!-- Visible Edge Line -->
+                        <line class="edge-visible-line transition-all duration-200"
+                              x1="${n1.x}" y1="${n1.y}" x2="${n2.x}" y2="${n2.y}"
+                              stroke="${strokeColor}"
+                              stroke-width="${strokeWidth}"
+                              stroke-dasharray="${dashArray}"
+                              stroke-linecap="round" />
+
+                        <!-- Weight Badge Pill -->
+                        <g transform="translate(${midX}, ${midY})">
+                            <rect x="-18" y="-14" width="36" height="28" rx="9"
+                                  fill="${pillBg}" stroke="${pillBorder}" stroke-width="2.2" />
+                            <text x="0" y="5" text-anchor="middle"
+                                  font-size="14" font-weight="800" fill="${pillText}">
+                                ${edge.w}
+                            </text>
+                        </g>
+                    </g>
+                `;
+            }).join("");
+
+            // 2. Render Nodes
+            nodesLayer.innerHTML = q.nodes.map(node => {
+                const isVisited = state.visitedNodes.has(node.id);
+                const isStart = node.id === q.startNode;
+
+                const fill = isVisited ? "#10b981" : "#ffffff";
+                const stroke = isVisited ? "#047857" : "#475569";
+                const textColor = isVisited ? "#ffffff" : "#0f172a";
+
+                return `
+                    <g transform="translate(${node.x}, ${node.y})">
+                        ${isStart ? `
+                            <!-- Pulsing ring around starting node -->
+                            <circle r="31" fill="none" stroke="#10b981" stroke-width="3" class="start-pulse" />
+                        ` : ""}
+
+                        <!-- Node Circle -->
+                        <circle r="23" fill="${fill}" stroke="${stroke}" stroke-width="3.5"
+                                class="transition-colors duration-200 shadow-sm" />
+
+                        <!-- Node Letter -->
+                        <text x="0" y="6" text-anchor="middle"
+                              font-size="17" font-weight="800" fill="${textColor}">
+                            ${node.id}
+                        </text>
+
+                        ${isStart ? `
+                            <!-- START Tag below start node -->
+                            <g transform="translate(0, 34)">
+                                <rect x="-24" y="-9" width="48" height="18" rx="6" fill="#065f46" />
+                                <text x="0" y="3.5" text-anchor="middle" font-size="9.5" font-weight="800" fill="#ffffff" letter-spacing="0.5">
+                                    START
+                                </text>
+                            </g>
+                        ` : ""}
+                    </g>
+                `;
+            }).join("");
+        }
+
+        function renderQuestionModalGrid() {
+            const container = document.getElementById("modal-tiers-container");
+            const tiers = [
+                { num: 1, label: "Tier 1: Warm-Up (4–5 Nodes)", desc: "Build confidence with clean shapes and small numbers." },
+                { num: 2, label: "Tier 2: Getting Going (5–6 Nodes)", desc: "Watch out for loops and disconnected cheap edges!" },
+                { num: 3, label: "Tier 3: Challenge Zone (6–7 Nodes)", desc: "Two-digit weights, ties, and branching paths." },
+                { num: 4, label: "Tier 4: Master Builder (7–8 Nodes)", desc: "Real-world networks requiring full-map focus." }
+            ];
+
+            container.innerHTML = tiers.map(t => {
+                const tierQuestions = QUESTIONS.filter(q => q.tier === t.num);
+                const buttonsHtml = tierQuestions.map(q => {
+                    const idx = q.id - 1;
+                    const isDone = state.completedSet.has(q.id);
+                    const isCurrent = idx === state.currentIndex;
+
+                    let btnClass = "border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800";
+                    if (isDone) btnClass = "border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-900";
+                    if (isCurrent) btnClass += " ring-2 ring-blue-600";
+
+                    return `
+                        <button onclick="loadQuestion(${idx}); toggleQuestionModal(false);"
+                                class="p-3 rounded-2xl border-2 text-left transition flex flex-col justify-between gap-1 ${btnClass}">
+                            <div class="flex items-center justify-between w-full">
+                                <span class="font-extrabold text-sm">Q${q.id}</span>
+                                <span class="text-sm ${isDone ? 'text-amber-500' : 'text-slate-300'}">★</span>
+                            </div>
+                            <span class="text-xs font-semibold line-clamp-1 opacity-85">
+                                ${q.title.replace(/^\d+\.\s*/, "")}
+                            </span>
+                        </button>
+                    `;
+                }).join("");
+
+                return `
+                    <div>
+                        <div class="mb-2">
+                            <h4 class="font-extrabold text-sm text-slate-900">${t.label}</h4>
+                            <p class="text-xs text-slate-500">${t.desc}</p>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                            ${buttonsHtml}
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        // Initialize application on page load
+        window.addEventListener("DOMContentLoaded", () => {
+            loadProgress();
+            loadQuestion(0);
+        });
+    </script>
+</body>
+</html>
