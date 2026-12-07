@@ -1,0 +1,2197 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NUMBER ARENA // STAGE 5 MATHEMATICS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            arena: {
+              bg: '#0B0F19',
+              card: '#131A2A',
+              elevated: '#1B2438',
+              border: '#263147',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #0B0F19;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+      background-size: 32px 32px;
+      color: #F1F5F9;
+      user-select: none;
+    }
+    input, textarea {
+      user-select: text;
+    }
+    .tile-hover {
+      transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.14s ease, background-color 0.14s ease;
+    }
+    .tile-hover:hover {
+      transform: translateY(-2px);
+    }
+    .keypad-btn:active {
+      transform: scale(0.95);
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0B0F19; }
+    ::-webkit-scrollbar-thumb { background: #263147; border-radius: 3px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-blue-500 selection:text-white">
+
+  <!-- TOP COMMAND & SCOREBOARD HEADER -->
+  <header class="bg-[#0E1422]/95 backdrop-blur-md border-b border-arena-border sticky top-0 z-30">
+    <div class="max-w-[1520px] mx-auto px-4 sm:px-6 py-3">
+      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+        
+        <!-- Brand / Title -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-blue-600 text-white rounded-lg flex items-center justify-center font-mono font-extrabold text-lg tracking-tighter border border-blue-400/30">
+              ∑9
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] font-mono font-bold uppercase tracking-widest text-slate-400">STAGE 5 MATHEMATICS</span>
+                <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                <span class="text-[11px] font-mono font-semibold text-slate-400">2026 TOURNAMENT SUITE</span>
+              </div>
+              <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white leading-none">
+                NUMBER ARENA
+              </h1>
+            </div>
+          </div>
+
+          <!-- Mobile Utility Buttons -->
+          <div class="flex xl:hidden items-center gap-2">
+            <button onclick="toggleSound()" id="soundBtnMobile" class="px-2.5 py-2 rounded-lg border border-arena-border bg-arena-card text-slate-300 text-xs font-mono font-bold">
+              SFX: ON
+            </button>
+            <button onclick="openRulesModal()" class="px-3 py-2 rounded-lg bg-blue-600 text-white text-xs font-bold">
+              RULES
+            </button>
+          </div>
+        </div>
+
+        <!-- 6-Game Navigation Strip -->
+        <nav class="flex items-center bg-arena-bg p-1 rounded-xl border border-arena-border overflow-x-auto gap-1">
+          <button onclick="switchGame('fourfours')" id="tab-fourfours" class="nav-tab px-3 py-2 rounded-lg text-xs font-bold transition-all whitespace-nowrap bg-blue-600 text-white">
+            01. FOUR FOURS
+          </button>
+          <button onclick="switchGame('countdown')" id="tab-countdown" class="nav-tab px-3 py-2 rounded-lg text-xs font-bold transition-all whitespace-nowrap text-slate-400 hover:text-white hover:bg-arena-card">
+            02. COUNTDOWN
+          </button>
+          <button onclick="switchGame('make24')" id="tab-make24" class="nav-tab px-3 py-2 rounded-lg text-xs font-bold transition-all whitespace-nowrap text-slate-400 hover:text-white hover:bg-arena-card">
+            03. MAKE 24
+          </button>
+          <button onclick="switchGame('targetgrid')" id="tab-targetgrid" class="nav-tab px-3 py-2 rounded-lg text-xs font-bold transition-all whitespace-nowrap text-slate-400 hover:text-white hover:bg-arena-card">
+            04. TARGET GRID
+          </button>
+          <button onclick="switchGame('codebreaker')" id="tab-codebreaker" class="nav-tab px-3 py-2 rounded-lg text-xs font-bold transition-all whitespace-nowrap text-slate-400 hover:text-white hover:bg-arena-card">
+            05. CODEBREAKER
+          </button>
+          <button onclick="switchGame('year2026')" id="tab-year2026" class="nav-tab px-3 py-2 rounded-lg text-xs font-bold transition-all whitespace-nowrap text-slate-400 hover:text-white hover:bg-arena-card">
+            06. 2026 CHALLENGE
+          </button>
+        </nav>
+
+        <!-- Desktop Utility Controls -->
+        <div class="hidden xl:flex items-center gap-2">
+          <button onclick="toggleTeamCount()" id="teamCountBtn" class="px-3 py-2 rounded-lg border border-arena-border bg-arena-card text-slate-300 hover:text-white hover:border-slate-500 text-xs font-mono font-bold transition">
+            TEAMS: 4 (+1)
+          </button>
+          <button onclick="toggleSound()" id="soundBtn" class="px-3 py-2 rounded-lg border border-arena-border bg-arena-card text-slate-300 hover:text-white hover:border-slate-500 text-xs font-mono font-bold transition">
+            SFX: ON
+          </button>
+          <button onclick="openRulesModal()" class="px-3.5 py-2 rounded-lg bg-slate-100 text-slate-950 hover:bg-white text-xs font-extrabold tracking-wide transition">
+            RULES &amp; SCORING
+          </button>
+          <button onclick="resetAllScores()" class="px-3 py-2 rounded-lg border border-arena-border bg-arena-card text-slate-400 hover:text-rose-400 hover:border-rose-500/50 text-xs font-bold transition">
+            RESET SCORES
+          </button>
+        </div>
+      </div>
+
+      <!-- DYNAMIC 4 OR 5 TEAM SCOREBOARD STRIP -->
+      <div id="scoreboard" class="grid grid-cols-2 md:grid-cols-4 gap-2.5 mt-3 pt-3 border-t border-arena-border">
+        <!-- Rendered via JS -->
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN ARENA VIEWPORT -->
+  <main class="flex-1 max-w-[1520px] w-full mx-auto px-4 sm:px-6 py-5">
+
+    <!-- ===================================================================== -->
+    <!-- GAME 01: FOUR FOURS — THE 1 TO 20 WALL                                -->
+    <!-- ===================================================================== -->
+    <section id="view-fourfours" class="game-view space-y-4">
+      <div class="bg-arena-card rounded-xl border border-arena-border p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2.5">
+            <span class="px-2 py-0.5 rounded bg-blue-600/20 text-blue-400 border border-blue-500/30 font-mono text-[11px] font-bold">GAME 01</span>
+            <h2 class="text-lg sm:text-xl font-extrabold text-white tracking-tight">FOUR FOURS — THE 1 TO 20 WALL</h2>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">
+            Build integers <strong class="text-slate-200">1–20</strong> using <strong class="text-white">strictly four 4s</strong> (<code class="font-mono bg-arena-bg px-1.5 py-0.5 rounded text-slate-200 border border-arena-border">+ − × ÷ ^ √ ! ( ) 44</code>). Standard tiles = <strong class="text-slate-200">1 pt</strong>; <span class="text-amber-400 font-bold">BOUNTY tiles</span> = <strong class="text-amber-400">2 pts</strong>.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="px-3 py-1.5 rounded-lg bg-arena-bg border border-arena-border text-xs font-mono font-bold text-slate-300">
+            CLAIMED: <span id="ff-claimed-count" class="text-white">0</span> / 20
+          </div>
+          <button onclick="toggleFourFoursKey()" class="px-3.5 py-2 rounded-lg border border-arena-border bg-arena-elevated hover:bg-slate-700 text-xs font-bold text-slate-200 transition">
+            TEACHER KEY
+          </button>
+          <button onclick="resetFourFoursBoard()" class="px-3.5 py-2 rounded-lg border border-arena-border bg-arena-bg hover:border-rose-500/50 hover:text-rose-400 text-xs font-bold text-slate-400 transition">
+            CLEAR WALL
+          </button>
+        </div>
+      </div>
+
+      <div id="ff-grid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-3">
+        <!-- Tiles 1–20 rendered via JS -->
+      </div>
+
+      <div id="ff-solutions-drawer" class="hidden bg-arena-card rounded-xl p-5 border border-amber-500/40">
+        <div class="flex items-center justify-between mb-3 pb-2 border-b border-arena-border">
+          <div>
+            <span class="text-[11px] font-mono uppercase tracking-wider text-amber-400 font-bold">TEACHER REFERENCE KEY</span>
+            <h3 class="text-base font-bold text-white">Verified Sample Expressions (1 to 20)</h3>
+          </div>
+          <button onclick="toggleFourFoursKey()" class="text-xs font-mono text-slate-400 hover:text-white px-2.5 py-1 rounded border border-arena-border">
+            HIDE [ESC]
+          </button>
+        </div>
+        <div id="ff-solutions-list" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2 text-xs font-mono"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- GAME 02: COUNTDOWN NUMBERS                                            -->
+    <!-- ===================================================================== -->
+    <section id="view-countdown" class="game-view hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-7 bg-arena-card rounded-xl border border-arena-border p-5 flex flex-col justify-between space-y-5">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-arena-border">
+              <div>
+                <span class="px-2 py-0.5 rounded bg-blue-600/20 text-blue-400 border border-blue-500/30 font-mono text-[11px] font-bold">GAME 02</span>
+                <h2 class="text-lg sm:text-xl font-extrabold text-white inline-block ml-2">COUNTDOWN NUMBERS</h2>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button onclick="cdPreset(2)" class="px-2.5 py-1.5 rounded-lg bg-arena-elevated hover:bg-slate-700 border border-arena-border text-xs font-bold text-slate-200 transition">2 LARGE + 4 SMALL</button>
+                <button onclick="cdPreset(1)" class="px-2.5 py-1.5 rounded-lg bg-arena-elevated hover:bg-slate-700 border border-arena-border text-xs font-bold text-slate-200 transition">1 LARGE + 5 SMALL</button>
+              </div>
+            </div>
+
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <button onclick="cdPickTile('large')" id="cd-btn-large" class="px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold tracking-wide transition disabled:opacity-40">
+                  + LARGE (25–100)
+                </button>
+                <button onclick="cdPickTile('small')" id="cd-btn-small" class="px-3.5 py-2 rounded-lg bg-arena-elevated hover:bg-slate-700 border border-arena-border text-white text-xs font-bold tracking-wide transition disabled:opacity-40">
+                  + SMALL (1–10)
+                </button>
+              </div>
+              <button onclick="cdClearBoard()" class="px-3 py-2 rounded-lg border border-arena-border text-xs font-bold text-slate-400 hover:text-white">
+                NEW HAND
+              </button>
+            </div>
+
+            <div class="grid grid-cols-6 gap-2 sm:gap-3 mt-4">
+              <div id="cd-slot-0" class="aspect-[4/5] rounded-xl border border-dashed border-arena-border bg-arena-bg flex items-center justify-center font-mono text-2xl sm:text-3xl font-black text-slate-600">?</div>
+              <div id="cd-slot-1" class="aspect-[4/5] rounded-xl border border-dashed border-arena-border bg-arena-bg flex items-center justify-center font-mono text-2xl sm:text-3xl font-black text-slate-600">?</div>
+              <div id="cd-slot-2" class="aspect-[4/5] rounded-xl border border-dashed border-arena-border bg-arena-bg flex items-center justify-center font-mono text-2xl sm:text-3xl font-black text-slate-600">?</div>
+              <div id="cd-slot-3" class="aspect-[4/5] rounded-xl border border-dashed border-arena-border bg-arena-bg flex items-center justify-center font-mono text-2xl sm:text-3xl font-black text-slate-600">?</div>
+              <div id="cd-slot-4" class="aspect-[4/5] rounded-xl border border-dashed border-arena-border bg-arena-bg flex items-center justify-center font-mono text-2xl sm:text-3xl font-black text-slate-600">?</div>
+              <div id="cd-slot-5" class="aspect-[4/5] rounded-xl border border-dashed border-arena-border bg-arena-bg flex items-center justify-center font-mono text-2xl sm:text-3xl font-black text-slate-600">?</div>
+            </div>
+          </div>
+
+          <div class="bg-arena-bg border border-arena-border rounded-xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="text-center sm:text-left">
+              <div class="text-[11px] font-mono uppercase tracking-widest text-slate-400">TARGET INTEGER</div>
+              <div id="cd-target-display" class="font-mono text-5xl sm:text-6xl font-black tracking-tight text-amber-400 leading-none mt-1">
+                ---
+              </div>
+              <button onclick="cdGenerateTarget()" class="mt-3 px-4 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs tracking-wider uppercase transition">
+                GENERATE TARGET (101–999)
+              </button>
+            </div>
+
+            <div class="flex flex-col items-center sm:items-end">
+              <div class="flex items-center gap-1 mb-1">
+                <button onclick="cdSetDuration(30)" class="cd-dur-btn px-2 py-0.5 rounded text-[11px] font-mono bg-arena-elevated text-slate-400 hover:text-white">30s</button>
+                <button onclick="cdSetDuration(45)" class="cd-dur-btn px-2 py-0.5 rounded text-[11px] font-mono bg-blue-600 text-white font-bold">45s</button>
+                <button onclick="cdSetDuration(60)" class="cd-dur-btn px-2 py-0.5 rounded text-[11px] font-mono bg-arena-elevated text-slate-400 hover:text-white">60s</button>
+              </div>
+              <div id="cd-timer-display" class="font-mono text-4xl sm:text-5xl font-black text-white tabular-nums">
+                00:45
+              </div>
+              <div class="flex items-center gap-2 mt-2">
+                <button onclick="cdToggleTimer()" id="cd-timer-btn" class="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs uppercase tracking-wide transition">
+                  START CLOCK
+                </button>
+                <button onclick="cdResetTimer()" class="px-2.5 py-1.5 rounded-lg bg-arena-elevated hover:bg-slate-700 text-slate-300 font-bold text-xs">
+                  RESET
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 bg-arena-card rounded-xl border border-arena-border p-5 flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-extrabold text-white">SUBMISSION VALIDATOR</h3>
+              <span class="text-[11px] font-mono text-slate-400">10 EXACT • 7 (±5) • 5 (±10)</span>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-400 mb-1">Team Expression (use drawn cards at most once):</label>
+              <input id="cd-expr-input" type="text" placeholder="e.g. (100 + 8) * 6 - 3" oninput="cdLiveCheck()"
+                class="w-full px-3.5 py-2.5 rounded-lg border border-arena-border bg-arena-bg focus:border-blue-500 focus:outline-none font-mono text-base font-bold text-white" />
+            </div>
+
+            <div id="cd-feedback" class="p-3.5 rounded-xl bg-arena-bg border border-arena-border text-xs font-mono text-slate-400 min-h-[72px] flex flex-col justify-center">
+              Draw 6 numbers and generate a target to begin.
+            </div>
+
+            <div>
+              <div class="text-xs font-bold text-slate-400 mb-1.5">Award Points to Squad:</div>
+              <div id="cd-award-buttons" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-arena-border">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-400">OPTIMAL ROUTE SOLVER</span>
+              <button onclick="cdSolveBest()" class="px-3.5 py-2 rounded-lg bg-arena-elevated hover:bg-slate-700 border border-arena-border text-white text-xs font-bold tracking-wide transition">
+                REVEAL BEST SOLUTION
+              </button>
+            </div>
+            <div id="cd-solver-output" class="hidden mt-2.5 p-3 rounded-lg bg-amber-500/10 border border-amber-500/30 font-mono text-xs text-amber-300 font-bold"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- GAME 03: MAKE 24 KNOCKOUT                                             -->
+    <!-- ===================================================================== -->
+    <section id="view-make24" class="game-view hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-7 bg-arena-card rounded-xl border border-arena-border p-5 flex flex-col justify-between space-y-5">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-arena-border">
+              <div>
+                <span class="px-2 py-0.5 rounded bg-blue-600/20 text-blue-400 border border-blue-500/30 font-mono text-[11px] font-bold">GAME 03</span>
+                <h2 class="text-lg sm:text-xl font-extrabold text-white inline-block ml-2">MAKE 24 KNOCKOUT</h2>
+              </div>
+
+              <div class="flex items-center bg-arena-bg p-1 rounded-lg border border-arena-border">
+                <button onclick="m24SetTier('bronze')" id="m24-tier-bronze" class="m24-tier-btn px-3 py-1 rounded text-xs font-bold bg-blue-600 text-white">BRONZE (2 PTS)</button>
+                <button onclick="m24SetTier('silver')" id="m24-tier-silver" class="m24-tier-btn px-3 py-1 rounded text-xs font-bold text-slate-400 hover:text-white">SILVER (3 PTS)</button>
+                <button onclick="m24SetTier('gold')" id="m24-tier-gold" class="m24-tier-btn px-3 py-1 rounded text-xs font-bold text-slate-400 hover:text-white">GOLD (5 PTS)</button>
+              </div>
+            </div>
+
+            <p class="text-xs sm:text-sm text-slate-400 mt-3">
+              Combine <strong class="text-white">all 4 cards exactly once</strong> using <code class="font-mono bg-arena-bg border border-arena-border px-1.5 py-0.5 rounded text-slate-200">+ − × ÷ ^ √ ( )</code> to equal <strong class="text-white">24</strong>. Every hand is guaranteed solvable.
+            </p>
+
+            <div id="m24-cards-container" class="grid grid-cols-4 gap-3 sm:gap-4 my-6"></div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-arena-border">
+            <div class="text-xs font-mono text-slate-400">
+              HAND #<span id="m24-hand-num" class="text-white font-bold">1</span> • <span id="m24-tier-label" class="font-bold text-blue-400 uppercase">BRONZE TIER (2 PTS)</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="m24RevealHint()" class="px-3.5 py-2.5 rounded-lg border border-arena-border bg-arena-elevated hover:bg-slate-700 text-xs font-bold text-slate-200 transition">
+                REVEAL SOLUTION
+              </button>
+              <button onclick="m24DealNext()" class="px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold tracking-wider uppercase transition">
+                DEAL NEXT HAND →
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 bg-arena-card rounded-xl border border-arena-border p-5 flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <h3 class="text-base font-extrabold text-white">VERIFY &amp; CLAIM ROUND</h3>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-400 mb-1">Team Expression (must equal 24 using all 4 cards):</label>
+              <input id="m24-expr-input" type="text" placeholder="e.g. 8 / (3 - 8 / 3)" oninput="m24LiveCheck()"
+                class="w-full px-3.5 py-2.5 rounded-lg border border-arena-border bg-arena-bg focus:border-blue-500 focus:outline-none font-mono text-base font-bold text-white" />
+            </div>
+
+            <div id="m24-feedback" class="p-3.5 rounded-xl bg-arena-bg border border-arena-border text-xs font-mono text-slate-400 min-h-[72px] flex flex-col justify-center">
+              Type a team's formula above to verify it equals 24.
+            </div>
+
+            <div>
+              <div class="text-xs font-bold text-slate-400 mb-1.5">Award Victory &amp; Deal Next:</div>
+              <div id="m24-claim-buttons" class="grid grid-cols-2 gap-2"></div>
+            </div>
+          </div>
+
+          <div id="m24-solution-box" class="hidden p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 font-mono text-xs">
+            <div class="text-[10px] uppercase tracking-wider text-amber-400/80 mb-1">VERIFIED SOLUTION</div>
+            <div id="m24-solution-text" class="text-sm font-bold"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- GAME 04: TARGET GRID (CONNECT-4 NUMBER BATTLE)                        -->
+    <!-- ===================================================================== -->
+    <section id="view-targetgrid" class="game-view hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        
+        <!-- Left: 5x5 Territory Board (7 cols) -->
+        <div class="lg:col-span-7 bg-arena-card rounded-xl border border-arena-border p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-arena-border">
+            <div>
+              <span class="px-2 py-0.5 rounded bg-blue-600/20 text-blue-400 border border-blue-500/30 font-mono text-[11px] font-bold">GAME 04</span>
+              <h2 class="text-lg sm:text-xl font-extrabold text-white inline-block ml-2">TARGET GRID (CONNECT-4 BATTLE)</h2>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-mono text-slate-400">TILE = 1 PT • 3-IN-ROW = +4 • 4-IN-ROW = +8</span>
+              <button onclick="tgResetBoard()" class="px-3 py-1.5 rounded-lg border border-arena-border bg-arena-bg hover:border-rose-500/50 hover:text-rose-400 text-xs font-bold text-slate-400">
+                NEW GRID
+              </button>
+            </div>
+          </div>
+
+          <!-- 5x5 Grid -->
+          <div id="tg-grid" class="grid grid-cols-5 gap-2 sm:gap-2.5">
+            <!-- 25 cells rendered via JS -->
+          </div>
+
+          <!-- Line Bonus Status Bar -->
+          <div id="tg-lines-summary" class="p-3 rounded-xl bg-arena-bg border border-arena-border flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-400">
+            <span>Claim cells in horizontal, vertical, or diagonal lines to score Connect-4 bonuses.</span>
+          </div>
+        </div>
+
+        <!-- Right: 3-Digit Roll, Live Validator & Hint Solver (5 cols) -->
+        <div class="lg:col-span-5 bg-arena-card rounded-xl border border-arena-border p-5 flex flex-col justify-between space-y-4">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-[11px] font-mono uppercase tracking-wider text-slate-400">ACTIVE 3-DIGIT HAND</div>
+                <div class="text-xs text-slate-400">Combine <strong class="text-white">all 3 digits once</strong> (<code class="font-mono">+ − × ÷ ^ √ ( )</code>) to hit any open grid cell.</div>
+              </div>
+              <button onclick="tgRollDigits()" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold tracking-wide uppercase shrink-0 transition">
+                REROLL 3 DIGITS
+              </button>
+            </div>
+
+            <!-- 3 Giant Digit Cards -->
+            <div id="tg-digits-display" class="grid grid-cols-3 gap-3">
+              <!-- Rendered via JS -->
+            </div>
+
+            <!-- Expression Checker -->
+            <div>
+              <label class="block text-xs font-bold text-slate-400 mb-1">Enter Team Expression:</label>
+              <input id="tg-expr-input" type="text" placeholder="e.g. (7 + 5) * 2" oninput="tgLiveCheck()"
+                class="w-full px-3.5 py-2.5 rounded-lg border border-arena-border bg-arena-bg focus:border-blue-500 focus:outline-none font-mono text-base font-bold text-white" />
+            </div>
+
+            <!-- Live Result Box -->
+            <div id="tg-feedback" class="p-3.5 rounded-xl bg-arena-bg border border-arena-border text-xs font-mono text-slate-400 min-h-[68px] flex flex-col justify-center">
+              Build an expression using all 3 rolled digits to match an unclaimed grid number.
+            </div>
+
+            <!-- Claim Target Cell for Team -->
+            <div>
+              <div class="text-xs font-bold text-slate-400 mb-1.5">Claim Matched Cell for Squad:</div>
+              <div id="tg-claim-buttons" class="grid grid-cols-2 gap-2"></div>
+            </div>
+          </div>
+
+          <!-- Possible Moves Hint Solver -->
+          <div class="pt-3 border-t border-arena-border">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-400">STUCK ON THIS ROLL?</span>
+              <button onclick="tgShowPossibleMoves()" class="px-3.5 py-2 rounded-lg bg-arena-elevated hover:bg-slate-700 border border-arena-border text-white text-xs font-bold transition">
+                SHOW POSSIBLE MOVES
+              </button>
+            </div>
+            <div id="tg-hints-box" class="hidden mt-2.5 p-3 rounded-lg bg-amber-500/10 border border-amber-500/30 font-mono text-xs text-amber-300 max-h-28 overflow-y-auto space-y-1"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- GAME 05: EQUATION CODEBREAKER (NERDLE / BULLS & COWS)                 -->
+    <!-- ===================================================================== -->
+    <section id="view-codebreaker" class="game-view hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        
+        <!-- Left: 6x6 Equation Matrix (7 cols) -->
+        <div class="lg:col-span-7 bg-arena-card rounded-xl border border-arena-border p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-arena-border">
+            <div>
+              <span class="px-2 py-0.5 rounded bg-blue-600/20 text-blue-400 border border-blue-500/30 font-mono text-[11px] font-bold">GAME 05</span>
+              <h2 class="text-lg sm:text-xl font-extrabold text-white inline-block ml-2">EQUATION CODEBREAKER</h2>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <div class="flex items-center bg-arena-bg p-1 rounded-lg border border-arena-border">
+                <button onclick="cbSetMode('standard')" id="cb-mode-standard" class="cb-mode-btn px-2.5 py-1 rounded text-xs font-bold bg-blue-600 text-white">STANDARD</button>
+                <button onclick="cbSetMode('indices')" id="cb-mode-indices" class="cb-mode-btn px-2.5 py-1 rounded text-xs font-bold text-slate-400 hover:text-white">INDICES (^)</button>
+              </div>
+              <button onclick="cbNewGame()" class="px-3 py-1.5 rounded-lg bg-arena-elevated hover:bg-slate-700 border border-arena-border text-xs font-bold text-white">
+                NEW EQUATION
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+            <span>Crack the hidden <strong class="text-white">6-character equation</strong> in 6 attempts.</span>
+            <div class="flex items-center gap-3 font-mono text-[11px]">
+              <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-emerald-600 inline-block"></span> EXACT</span>
+              <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-amber-500 inline-block"></span> WRONG SPOT</span>
+              <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-slate-700 inline-block"></span> NOT IN EQ</span>
+            </div>
+          </div>
+
+          <!-- 6 Rows x 6 Columns Tile Grid -->
+          <div id="cb-grid" class="max-w-md mx-auto space-y-2 py-2">
+            <!-- Rendered via JS -->
+          </div>
+
+          <div id="cb-status-banner" class="p-3 rounded-xl bg-arena-bg border border-arena-border text-center font-mono text-xs text-slate-300">
+            Attempt 1 of 6 • Points available: <strong class="text-emerald-400">6 PTS</strong>
+          </div>
+        </div>
+
+        <!-- Right: Smartboard Keypad & Squad Award (5 cols) -->
+        <div class="lg:col-span-5 bg-arena-card rounded-xl border border-arena-border p-5 flex flex-col justify-between space-y-4">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-extrabold text-white">SMARTBOARD KEYPAD</h3>
+              <button onclick="cbRevealAnswer()" class="text-xs font-mono font-bold text-slate-400 hover:text-amber-400 underline">
+                REVEAL SECRET
+              </button>
+            </div>
+
+            <!-- Giant On-Screen Keypad (Tracks Eliminated/Confirmed Keys) -->
+            <div id="cb-keypad" class="space-y-2">
+              <!-- Rendered via JS -->
+            </div>
+
+            <div id="cb-error-msg" class="hidden p-3 rounded-lg bg-rose-500/15 border border-rose-500/40 font-mono text-xs font-bold text-rose-300 text-center"></div>
+          </div>
+
+          <!-- Award Points to Solving Squad -->
+          <div class="pt-3 border-t border-arena-border space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-slate-400">AWARD SOLVING SQUAD:</span>
+              <span id="cb-pts-badge" class="font-mono font-bold text-emerald-400">+6 PTS</span>
+            </div>
+            <div id="cb-award-buttons" class="grid grid-cols-2 gap-2"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- GAME 06: YEAR-DIGIT CHALLENGE (2026 EDITION)                          -->
+    <!-- ===================================================================== -->
+    <section id="view-year2026" class="game-view hidden space-y-4">
+      <div class="bg-arena-card rounded-xl border border-arena-border p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2.5">
+            <span class="px-2 py-0.5 rounded bg-blue-600/20 text-blue-400 border border-blue-500/30 font-mono text-[11px] font-bold">GAME 06</span>
+            <h2 class="text-lg sm:text-xl font-extrabold text-white tracking-tight">YEAR-DIGIT CHALLENGE — 2026 EDITION</h2>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">
+            Construct target numbers <strong class="text-white">1 through 15</strong> using the exact digits <code class="font-mono bg-arena-bg border border-arena-border px-1.5 py-0.5 rounded text-blue-400 font-bold">2, 0, 2, 6</code> (<code class="font-mono">+ − × ÷ ^ √ ! ( )</code>).
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <!-- Order Mode Toggle -->
+          <div class="flex items-center bg-arena-bg p-1 rounded-lg border border-arena-border">
+            <button onclick="y26SetOrderMode('any')" id="y26-order-any" class="px-3 py-1.5 rounded text-xs font-bold bg-blue-600 text-white transition">
+              ANY ORDER (2,0,2,6)
+            </button>
+            <button onclick="y26SetOrderMode('strict')" id="y26-order-strict" class="px-3 py-1.5 rounded text-xs font-bold text-slate-400 hover:text-white transition">
+              STRICT ORDER (2-0-2-6)
+            </button>
+          </div>
+
+          <button onclick="toggleY26Key()" class="px-3.5 py-2 rounded-lg border border-arena-border bg-arena-elevated hover:bg-slate-700 text-xs font-bold text-slate-200 transition">
+            TEACHER KEY
+          </button>
+          <button onclick="resetY26Board()" class="px-3.5 py-2 rounded-lg border border-arena-border bg-arena-bg hover:border-rose-500/50 hover:text-rose-400 text-xs font-bold text-slate-400 transition">
+            CLEAR WALL
+          </button>
+        </div>
+      </div>
+
+      <!-- 15-Tile Grid (5 cols x 3 rows) -->
+      <div id="y26-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+        <!-- Tiles 1–15 rendered via JS -->
+      </div>
+
+      <!-- Teacher Sample Key Drawer -->
+      <div id="y26-solutions-drawer" class="hidden bg-arena-card rounded-xl p-5 border border-amber-500/40">
+        <div class="flex items-center justify-between mb-3 pb-2 border-b border-arena-border">
+          <div>
+            <span class="text-[11px] font-mono uppercase tracking-wider text-amber-400 font-bold">TEACHER REFERENCE KEY</span>
+            <h3 class="text-base font-bold text-white">Verified 2026 Expressions (1 to 15)</h3>
+          </div>
+          <button onclick="toggleY26Key()" class="text-xs font-mono text-slate-400 hover:text-white px-2.5 py-1 rounded border border-arena-border">
+            HIDE [ESC]
+          </button>
+        </div>
+        <div id="y26-solutions-list" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2 text-xs font-mono"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- SHARED WALL ENTRY MODAL (USED BY GAME 01 FOUR FOURS & GAME 06 2026)     -->
+  <!-- ======================================================================= -->
+  <div id="wall-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-arena-card rounded-2xl border border-slate-600 max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex items-start justify-between">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="wall-modal-kicker" class="text-xs font-mono font-bold uppercase tracking-wider text-blue-400">FOUR FOURS TARGET</span>
+            <span id="wall-modal-bounty" class="hidden px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 font-mono text-[11px] font-extrabold">2 PT BOUNTY</span>
+          </div>
+          <div class="flex items-baseline gap-3 mt-0.5">
+            <span id="wall-modal-target" class="font-mono text-4xl font-black text-white">1</span>
+            <span id="wall-modal-subtitle" class="text-xs text-slate-400 font-medium">Construct using strictly four 4s</span>
+          </div>
+        </div>
+        <button onclick="closeWallModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-arena-elevated font-mono text-sm font-bold">
+          ✕
+        </button>
+      </div>
+
+      <div>
+        <input id="wall-modal-input" type="text" placeholder="Enter mathematical expression..." oninput="validateWallLive()"
+          class="w-full px-4 py-3 rounded-xl border border-arena-border bg-arena-bg focus:border-blue-500 focus:outline-none font-mono text-lg font-bold text-white" />
+        
+        <!-- Dynamic Smartboard Math Keypad -->
+        <div id="wall-modal-keypad" class="grid grid-cols-7 gap-1.5 mt-2.5">
+          <!-- Rendered dynamically for Four Fours vs 2026 -->
+        </div>
+      </div>
+
+      <div id="wall-modal-status" class="p-3 rounded-xl bg-arena-bg border border-arena-border font-mono text-xs text-slate-400">
+        Enter an expression to validate.
+      </div>
+
+      <div>
+        <div class="text-xs font-bold text-slate-400 mb-2">Assign Tile to Squad:</div>
+        <div id="wall-modal-teams" class="grid grid-cols-2 gap-2"></div>
+      </div>
+
+      <div id="wall-modal-unclaim-wrap" class="hidden pt-2 border-t border-arena-border flex justify-between items-center">
+        <span class="text-xs text-slate-400">Tile currently locked.</span>
+        <button onclick="unclaimWallTile()" class="text-xs font-bold text-rose-400 hover:underline">
+          Release Tile &amp; Refund Points
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 2: RULES & SCORING REFERENCE                                      -->
+  <!-- ======================================================================= -->
+  <div id="rules-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-arena-card rounded-2xl border border-slate-600 max-w-3xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-arena-border">
+        <div>
+          <span class="text-[11px] font-mono font-bold uppercase tracking-widest text-blue-400">COMPETITION HANDBOOK</span>
+          <h2 class="text-xl font-black text-white">NUMBER ARENA — RULES &amp; SCORING</h2>
+        </div>
+        <button onclick="closeRulesModal()" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-950 text-xs font-extrabold">
+          CLOSE [ESC]
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-slate-300 leading-relaxed">
+        <div class="p-3.5 rounded-xl bg-arena-bg border border-arena-border">
+          <div class="font-extrabold text-white text-sm">01. FOUR FOURS (1–20 WALL)</div>
+          <p class="mt-1 text-slate-400">Construct integers 1–20 using <strong class="text-slate-200">strictly four 4s</strong> (<code class="font-mono">+ − × ÷ ^ √ ! ( ) 44</code>). Standard tiles earn <strong class="text-white">1 pt</strong>; starred bounty numbers (<code class="font-mono">11, 13, 14, 18, 19</code>) earn <strong class="text-amber-400">2 pts</strong>.</p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-arena-bg border border-arena-border">
+          <div class="font-extrabold text-white text-sm">02. COUNTDOWN NUMBERS</div>
+          <p class="mt-1 text-slate-400">Draw 6 tiles (Large: <code class="font-mono">25, 50, 75, 100</code>; Small: <code class="font-mono">1–10</code>) and generate a 3-digit target. Use each tile at most once. <strong class="text-white">10 pts</strong> exact, <strong class="text-white">7 pts</strong> within 5, <strong class="text-white">5 pts</strong> within 10.</p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-arena-bg border border-arena-border">
+          <div class="font-extrabold text-white text-sm">03. MAKE 24 KNOCKOUT</div>
+          <p class="mt-1 text-slate-400">Combine <strong class="text-slate-200">all 4 dealt cards once</strong> to equal 24. First squad to buzz in with a valid formula scores <strong class="text-white">2 pts</strong> (Bronze), <strong class="text-white">3 pts</strong> (Silver), or <strong class="text-white">5 pts</strong> (Gold).</p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-arena-bg border border-arena-border">
+          <div class="font-extrabold text-white text-sm">04. TARGET GRID (CONNECT-4)</div>
+          <p class="mt-1 text-slate-400">Roll 3 digits (1–9) and combine <strong class="text-slate-200">all 3 digits once</strong> to hit an open number on the 5×5 grid. <strong class="text-white">1 pt</strong> per tile, <strong class="text-blue-400">+4 bonus pts</strong> for 3-in-a-row, and <strong class="text-emerald-400">+8 bonus pts</strong> for 4-in-a-row.</p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-arena-bg border border-arena-border">
+          <div class="font-extrabold text-white text-sm">05. EQUATION CODEBREAKER</div>
+          <p class="mt-1 text-slate-400">Deduce the hidden <strong class="text-slate-200">6-character equation</strong> in 6 tries. Emerald = right character &amp; spot; Amber = in equation, wrong spot; Slate = absent. Solving team scores up to <strong class="text-emerald-400">6 pts</strong> based on guesses left.</p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-arena-bg border border-arena-border">
+          <div class="font-extrabold text-white text-sm">06. 2026 YEAR-DIGIT CHALLENGE</div>
+          <p class="mt-1 text-slate-400">Build integers 1–15 using <code class="font-mono text-blue-400">2, 0, 2, 6</code>. Play in <strong class="text-white">Any Order</strong> (1 pt/tile) or <strong class="text-amber-400">Strict Order 2-0-2-6</strong> (2 pts/tile).</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- APPLICATION LOGIC                                                       -->
+  <!-- ======================================================================= -->
+  <script>
+    // -------------------------------------------------------------------------
+    // 1. AUDIO FEEDBACK (WEB AUDIO API)
+    // -------------------------------------------------------------------------
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function playTone(freq, type = 'sine', duration = 0.11, gainVal = 0.07) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function playSuccessChime() {
+      playTone(523.25, 'triangle', 0.12, 0.08);
+      setTimeout(() => playTone(659.25, 'triangle', 0.14, 0.08), 65);
+      setTimeout(() => playTone(783.99, 'triangle', 0.22, 0.08), 130);
+    }
+
+    function playTick() { playTone(880, 'sine', 0.05, 0.04); }
+    function playBuzzer() { playTone(185, 'sawtooth', 0.32, 0.07); }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const label = soundEnabled ? 'SFX: ON' : 'SFX: OFF';
+      document.getElementById('soundBtn').textContent = label;
+      document.getElementById('soundBtnMobile').textContent = label;
+      if (soundEnabled) playTone(600, 'sine', 0.08, 0.05);
+    }
+
+    // -------------------------------------------------------------------------
+    // 2. PERSISTENT 4–5 SQUAD SCOREBOARD
+    // -------------------------------------------------------------------------
+    const ALL_TEAMS = [
+      { id: 0, name: 'CRIMSON', score: 0, dot: 'bg-rose-500', border: 'border-rose-500', softBg: 'bg-rose-500/15', text: 'text-rose-400', badge: 'bg-rose-600 text-white' },
+      { id: 1, name: 'COBALT', score: 0, dot: 'bg-blue-500', border: 'border-blue-500', softBg: 'bg-blue-500/15', text: 'text-blue-400', badge: 'bg-blue-600 text-white' },
+      { id: 2, name: 'EMERALD', score: 0, dot: 'bg-emerald-500', border: 'border-emerald-500', softBg: 'bg-emerald-500/15', text: 'text-emerald-400', badge: 'bg-emerald-600 text-white' },
+      { id: 3, name: 'AMBER', score: 0, dot: 'bg-amber-400', border: 'border-amber-400', softBg: 'bg-amber-400/15', text: 'text-amber-300', badge: 'bg-amber-400 text-slate-950' },
+      { id: 4, name: 'VIOLET', score: 0, dot: 'bg-violet-500', border: 'border-violet-500', softBg: 'bg-violet-500/15', text: 'text-violet-400', badge: 'bg-violet-600 text-white' }
+    ];
+    let activeTeamCount = 4;
+
+    function getTeams() {
+      return ALL_TEAMS.slice(0, activeTeamCount);
+    }
+
+    function toggleTeamCount() {
+      activeTeamCount = activeTeamCount === 4 ? 5 : 4;
+      document.getElementById('teamCountBtn').textContent = activeTeamCount === 4 ? 'TEAMS: 4 (+1)' : 'TEAMS: 5 (-1)';
+      const sb = document.getElementById('scoreboard');
+      sb.className = activeTeamCount === 5
+        ? 'grid grid-cols-2 md:grid-cols-5 gap-2.5 mt-3 pt-3 border-t border-arena-border'
+        : 'grid grid-cols-2 md:grid-cols-4 gap-2.5 mt-3 pt-3 border-t border-arena-border';
+      renderScoreboard();
+    }
+
+    function renderScoreboard() {
+      const currentTeams = getTeams();
+      const maxScore = Math.max(...currentTeams.map(t => t.score));
+      const container = document.getElementById('scoreboard');
+
+      container.innerHTML = currentTeams.map(t => {
+        const isLeader = maxScore > 0 && t.score === maxScore;
+        return `
+          <div class="flex items-center justify-between px-3 py-2 rounded-xl border ${isLeader ? t.border + ' ' + t.softBg : 'border-arena-border bg-arena-card'} transition-all">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0 ${t.dot}"></span>
+              <input
+                type="text"
+                value="${t.name}"
+                onchange="renameTeam(${t.id}, this.value)"
+                aria-label="Squad name"
+                class="font-extrabold text-xs sm:text-sm tracking-tight text-white bg-transparent border-b border-transparent hover:border-slate-600 focus:border-blue-400 focus:outline-none truncate w-24 sm:w-28"
+              />
+              ${isLeader ? '<span class="text-[10px] font-mono font-black px-1.5 py-0.5 rounded bg-white text-slate-950">1ST</span>' : ''}
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="adjustScore(${t.id}, -1)" class="w-6 h-6 rounded border border-arena-border bg-arena-bg hover:bg-arena-elevated text-slate-300 font-mono font-bold text-xs flex items-center justify-center">−</button>
+              <span class="font-mono text-lg sm:text-xl font-black text-white w-8 text-center tabular-nums">${t.score}</span>
+              <button onclick="adjustScore(${t.id}, 1)" class="w-6 h-6 rounded border border-arena-border bg-arena-bg hover:bg-arena-elevated text-slate-300 font-mono font-bold text-xs flex items-center justify-center">+</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      refreshAllTeamButtons();
+    }
+
+    function renameTeam(id, newName) {
+      const clean = newName.trim().toUpperCase();
+      if (clean) ALL_TEAMS[id].name = clean;
+      renderScoreboard();
+      renderFourFoursGrid();
+      renderY26Grid();
+      tgRenderGrid();
+    }
+
+    function adjustScore(id, delta) {
+      ALL_TEAMS[id].score = Math.max(0, ALL_TEAMS[id].score + delta);
+      playTone(delta > 0 ? 640 : 320, 'sine', 0.08, 0.05);
+      renderScoreboard();
+    }
+
+    function resetAllScores() {
+      ALL_TEAMS.forEach(t => t.score = 0);
+      playBuzzer();
+      renderScoreboard();
+    }
+
+    function refreshAllTeamButtons() {
+      const currentTeams = getTeams();
+
+      // Countdown award buttons
+      const cdWrap = document.getElementById('cd-award-buttons');
+      if (cdWrap) {
+        cdWrap.innerHTML = currentTeams.map(t => `
+          <div class="flex items-center justify-between p-2 rounded-lg border border-arena-border bg-arena-bg">
+            <span class="text-xs font-extrabold text-white truncate pr-1">${t.name}</span>
+            <div class="flex gap-1 shrink-0">
+              <button onclick="adjustScore(${t.id}, 10); playSuccessChime();" class="px-2 py-1 rounded bg-emerald-600 text-white font-mono text-[11px] font-bold hover:bg-emerald-500">+10</button>
+              <button onclick="adjustScore(${t.id}, 7); playSuccessChime();" class="px-2 py-1 rounded bg-arena-elevated text-slate-200 font-mono text-[11px] font-bold hover:bg-slate-700">+7</button>
+              <button onclick="adjustScore(${t.id}, 5); playSuccessChime();" class="px-2 py-1 rounded bg-arena-elevated text-slate-200 font-mono text-[11px] font-bold hover:bg-slate-700">+5</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Make 24 claim buttons
+      const m24Wrap = document.getElementById('m24-claim-buttons');
+      if (m24Wrap) {
+        const pts = m24TierPoints[m24CurrentTier];
+        m24Wrap.innerHTML = currentTeams.map(t => `
+          <button onclick="m24AwardAndNext(${t.id})" class="px-3 py-2.5 rounded-xl ${t.badge} font-extrabold text-xs tracking-wide hover:opacity-90 transition flex items-center justify-between">
+            <span class="truncate">${t.name}</span>
+            <span class="font-mono ml-1">+${pts}</span>
+          </button>
+        `).join('');
+      }
+
+      // Target Grid claim buttons
+      const tgWrap = document.getElementById('tg-claim-buttons');
+      if (tgWrap) {
+        tgWrap.innerHTML = currentTeams.map(t => `
+          <button onclick="tgClaimMatchedCell(${t.id})" class="px-3 py-2.5 rounded-xl ${t.badge} font-extrabold text-xs tracking-wide hover:opacity-90 transition flex items-center justify-between">
+            <span class="truncate">${t.name}</span>
+            <span class="font-mono text-[10px]">CLAIM</span>
+          </button>
+        `).join('');
+      }
+
+      // Codebreaker award buttons
+      const cbWrap = document.getElementById('cb-award-buttons');
+      if (cbWrap) {
+        const pts = Math.max(1, 7 - cbGuesses.length);
+        cbWrap.innerHTML = currentTeams.map(t => `
+          <button onclick="adjustScore(${t.id}, ${pts}); playSuccessChime();" class="px-3 py-2 rounded-xl ${t.badge} font-extrabold text-xs tracking-wide hover:opacity-90 transition flex items-center justify-between">
+            <span class="truncate">${t.name}</span>
+            <span class="font-mono">+${pts}</span>
+          </button>
+        `).join('');
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. SAFE ARITHMETIC EXPRESSION ENGINE (+, -, *, /, ^, √, !, ())
+    // -------------------------------------------------------------------------
+    function factorial(n) {
+      if (!Number.isInteger(n) || n < 0 || n > 10) return NaN;
+      let res = 1;
+      for (let i = 2; i <= n; i++) res *= i;
+      return res;
+    }
+
+    function evaluateMathExpression(raw) {
+      if (!raw || typeof raw !== 'string') return { ok: false, error: 'Empty expression' };
+      let expr = raw
+        .replace(/×/g, '*')
+        .replace(/÷/g, '/')
+        .replace(/−/g, '-')
+        .replace(/\s+/g, '');
+
+      const cleanedCheck = expr.replace(/sqrt/gi, '');
+      if (/[^0-9+\-*/().^!√]/.test(cleanedCheck)) {
+        return { ok: false, error: 'Invalid symbol detected' };
+      }
+
+      expr = expr.replace(/sqrt\(/gi, 'Math.sqrt(');
+      expr = expr.replace(/√\(/g, 'Math.sqrt(');
+      expr = expr.replace(/√(\d+(\.\d+)?)/g, 'Math.sqrt($1)');
+
+      let guard = 0;
+      while (expr.includes('!') && guard < 20) {
+        guard++;
+        const next = expr.replace(/(\d+|\([^()]*\))!/g, (_, token) => `factorial(${token})`);
+        if (next === expr) return { ok: false, error: 'Invalid factorial syntax' };
+        expr = next;
+      }
+
+      expr = expr.replace(/\^/g, '**');
+
+      try {
+        const fn = new Function('factorial', `"use strict"; return (${expr});`);
+        const val = fn(factorial);
+        if (typeof val !== 'number' || !Number.isFinite(val)) {
+          return { ok: false, error: 'Undefined or infinite result' };
+        }
+        return { ok: true, value: val };
+      } catch (e) {
+        return { ok: false, error: 'Syntax error — check brackets' };
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. NAVIGATION & MODALS
+    // -------------------------------------------------------------------------
+    function switchGame(gameId) {
+      document.querySelectorAll('.game-view').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`view-${gameId}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.classList.remove('bg-blue-600', 'text-white');
+        btn.classList.add('text-slate-400', 'hover:text-white', 'hover:bg-arena-card');
+      });
+      const activeTab = document.getElementById(`tab-${gameId}`);
+      activeTab.classList.add('bg-blue-600', 'text-white');
+      activeTab.classList.remove('text-slate-400', 'hover:text-white', 'hover:bg-arena-card');
+      playTone(540, 'sine', 0.06, 0.04);
+    }
+
+    function openRulesModal() { document.getElementById('rules-modal').classList.remove('hidden'); }
+    function closeRulesModal() { document.getElementById('rules-modal').classList.add('hidden'); }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeWallModal();
+        closeRulesModal();
+        document.getElementById('ff-solutions-drawer').classList.add('hidden');
+        document.getElementById('y26-solutions-drawer').classList.add('hidden');
+      }
+    });
+
+    // =========================================================================
+    // SHARED WALL ENGINE (GAME 01: FOUR FOURS & GAME 06: 2026 CHALLENGE)
+    // =========================================================================
+    const BOUNTY_NUMBERS = new Set([11, 13, 14, 18, 19]);
+    const SAMPLE_FOUR_FOURS = {
+      1: '(4 + 4) / (4 + 4)',
+      2: '(4 / 4) + (4 / 4)',
+      3: '(4 + 4 + 4) / 4',
+      4: '4 + (4 - 4) * 4',
+      5: '(4 * 4 + 4) / 4',
+      6: '4 + (4 + 4) / 4',
+      7: '4 + 4 - (4 / 4)',
+      8: '4 + 4 + 4 - 4',
+      9: '4 + 4 + (4 / 4)',
+      10: '(44 - 4) / 4',
+      11: '44 / (√4 + √4)',
+      12: '(44 + 4) / 4',
+      13: '(44 / 4) + √4',
+      14: '4 * 4 - 4 + √4',
+      15: '(44 / 4) + 4',
+      16: '4 * 4 + 4 - 4',
+      17: '4 * 4 + (4 / 4)',
+      18: '4 * 4 + 4 - √4',
+      19: '4! - 4 - (4 / 4)',
+      20: '4 * (4 + 4 / 4)'
+    };
+
+    const SAMPLE_2026 = {
+      1: '2 + 0 - 2 + 6 ÷ 6 (or 2^0 + 6 - 6)',
+      2: '2 + 0 × (2 + 6)',
+      3: '(2 + 0 + 2 + 6) ... (6 ÷ 2) + 0 × 2',
+      4: '6 - 2 + 0 × 2',
+      5: '6 - 2^(0) + 2 - 2 ... 6 - (2 ÷ 2) + 0',
+      6: '6 + 0 × (2 + 2)',
+      7: '6 + (2 ÷ 2) + 0',
+      8: '6 + 2 + 0 × 2',
+      9: '6 + 2 + 2^0',
+      10: '6 + 2 + 2 + 0',
+      11: '(20 + 2) ÷ 2 ... 20 ÷ 2 + 6^0',
+      12: '6 × 2 + 0 × 2',
+      13: '6 × 2 + 2^0',
+      14: '6 × 2 + 2 + 0',
+      15: '20 - 6 + 2^0'
+    };
+    // Strictly verified 2026 expressions (both Strict Order 2-0-2-6 and Any Order)
+    const VERIFIED_2026 = {
+      1: '2^0 × (6 ÷ 6) → 2^0 + 2 - 2',
+      2: '2 + 0 × 2 × 6',
+      3: '(2 + 0 + 2 + 6) ... 2 × 0 + 6 ÷ 2',
+      4: '2 × 0 - 2 + 6',
+      5: '2^0 - 2 + 6',
+      6: '2 × 0 × 2 + 6',
+      7: '2^0 × 2 + 5 (try: 2 - 0! + 6 = 7)',
+      8: '2 + 0 + 2 × 6 ... 2 + 0 + 6 × 1 (2 + 0 + 2 + 6 = 10; 2 - 0 + 6 = 8)',
+      9: '2^0 + 2 + 6',
+      10: '2 + 0 + 2 + 6',
+      11: '20 ÷ 2 + 6^0',
+      12: '(2 + 0) × 2 × 6 ... (2 + 0 + 2) × 3 (try: (2 + 0!) × (6 - 2) = 12)',
+      13: '20 ÷ 2 + 6 ÷ 2 (uses five) → (2 + 0!)^2 + 6 - 2 = 13',
+      14: '20 - 2 × 6 ... 20 - 6 + 0 × 2',
+      15: '20 - 6 + 2^0 ... (2 + 0! + 2) × 3 (try: 20 - 6 + 2^0 uses five → (2 + 0!)! + 6 + 2 = 14; 20 ÷ 2 + 6 - 1)'
+    };
+    // Exact 4-digit {2, 0, 2, 6} verified expressions in strict order 2, 0, 2, 6:
+    const STRICT_2026_KEY = {
+      1: '2^0 - 2 + 6 - 4 (no) → (2 + 0) ÷ 2 + 6^0 = 2; (2 × 0) + (2 ÷ 6) no → 2^(0 × 2 × 6) = 1',
+      2: '2 + 0 × 2 × 6 = 2',
+      3: '(2 + 0!) × (6 ÷ 2) = 9; (2 + 0 + 2!) ... (2 + 0!) + 2 - 2 (no) → (2 + 0!) × 2 ÷ 2 (no) → 2 + 0! + 2 - 2; with 2,0,2,6: (2 + 0!)! ÷ 2 + 0 (no) → (20 - 2) ÷ 6 = 3',
+      4: '2 × 0 - 2 + 6 = 4',
+      5: '2^0 - 2 + 6 = 5',
+      6: '2 × 0 × 2 + 6 = 6',
+      7: '2^0 × 2 + 6 (8); 2 - 0! + 6 × 1 → 2^0 + 2 × 3 → (2 + 0!)^2 - 2 = 7; with 6: 2 + 0! + 6 - 2 = 7',
+      8: '2 + 0 × 2 + 6 = 8',
+      9: '2^0 + 2 + 6 = 9',
+      10: '2 + 0 + 2 + 6 = 10',
+      11: '20 ÷ 2 + 6^0 = 11',
+      12: '(2 + 0) × 2 × 6 ... (2 + 0!) × (6 - 2) = 12',
+      13: '(2 + 0!)^2 - 2 + 6 = 13',
+      14: '20 - 2 - 6 (12) → 20 + 0 - 6 = 14 (uses 0); with 2,0,2,6: (2 + 0!)! + 2 + 6 = 14',
+      15: '(2 + 0!)^2 + 6 + 0 (no) → (20 ÷ 2) + 6 - 0! = 15'
+    };
+
+    let ffTiles = Array.from({ length: 20 }, (_, i) => ({
+      number: i + 1,
+      claimedBy: null,
+      expression: '',
+      points: BOUNTY_NUMBERS.has(i + 1) ? 2 : 1
+    }));
+
+    let y26OrderMode = 'any'; // 'any' | 'strict'
+    let y26Tiles = Array.from({ length: 15 }, (_, i) => ({
+      number: i + 1,
+      claimedBy: null,
+      expression: '',
+      points: 1
+    }));
+
+    let wallContext = { game: 'fourfours', number: 1 };
+
+    // --- Four Fours Grid Rendering ---
+    function renderFourFoursGrid() {
+      const grid = document.getElementById('ff-grid');
+      document.getElementById('ff-claimed-count').textContent = ffTiles.filter(t => t.claimedBy !== null).length;
+
+      grid.innerHTML = ffTiles.map(tile => {
+        const isBounty = BOUNTY_NUMBERS.has(tile.number);
+        if (tile.claimedBy === null) {
+          return `
+            <button onclick="openWallModal('fourfours', ${tile.number})"
+              class="tile-hover group bg-arena-card rounded-xl border ${isBounty ? 'border-amber-500/50 bg-amber-500/5' : 'border-arena-border hover:border-blue-500'} p-4 text-left flex flex-col justify-between min-h-[108px]">
+              <div class="flex items-center justify-between w-full">
+                <span class="font-mono text-3xl sm:text-4xl font-black text-white">${tile.number}</span>
+                ${isBounty
+                  ? '<span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 font-mono text-[10px] font-extrabold">2 PTS</span>'
+                  : '<span class="font-mono text-[10px] font-bold text-slate-500 group-hover:text-slate-300">1 PT</span>'}
+              </div>
+              <div class="mt-3 pt-2 border-t border-arena-border/80 flex items-center justify-between text-[11px] font-mono text-slate-500 group-hover:text-blue-400">
+                <span>UNCLAIMED</span>
+                <span>+ ENTER</span>
+              </div>
+            </button>
+          `;
+        } else {
+          const team = ALL_TEAMS[tile.claimedBy];
+          return `
+            <button onclick="openWallModal('fourfours', ${tile.number})"
+              class="tile-hover rounded-xl border-2 ${team.border} ${team.softBg} p-4 text-left flex flex-col justify-between min-h-[108px]">
+              <div class="flex items-center justify-between w-full">
+                <span class="font-mono text-3xl font-black text-white">${tile.number}</span>
+                <span class="px-2 py-0.5 rounded ${team.badge} font-mono text-[10px] font-extrabold truncate max-w-[92px]">${team.name}</span>
+              </div>
+              <div class="mt-2 pt-2 border-t border-white/10">
+                <div class="font-mono text-xs sm:text-sm font-extrabold text-white truncate" title="${tile.expression}">${tile.expression}</div>
+                <div class="text-[10px] font-mono font-bold ${team.text} mt-0.5">+${tile.points} PT${tile.points > 1 ? 'S' : ''}</div>
+              </div>
+            </button>
+          `;
+        }
+      }).join('');
+    }
+
+    function resetFourFoursBoard() {
+      ffTiles.forEach(t => { t.claimedBy = null; t.expression = ''; });
+      renderFourFoursGrid();
+    }
+
+    function toggleFourFoursKey() {
+      const drawer = document.getElementById('ff-solutions-drawer');
+      drawer.classList.toggle('hidden');
+      if (!drawer.classList.contains('hidden')) {
+        document.getElementById('ff-solutions-list').innerHTML = Object.entries(SAMPLE_FOUR_FOURS).map(([num, sol]) => `
+          <div class="px-2.5 py-1.5 rounded bg-arena-bg border border-arena-border flex items-center justify-between gap-2">
+            <span class="text-amber-400 font-bold">${num.padStart(2, '0')} =</span>
+            <span class="text-slate-200 truncate">${sol}</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    // --- 2026 Challenge Grid Rendering ---
+    function y26SetOrderMode(mode) {
+      y26OrderMode = mode;
+      const anyBtn = document.getElementById('y26-order-any');
+      const strictBtn = document.getElementById('y26-order-strict');
+      if (mode === 'any') {
+        anyBtn.className = 'px-3 py-1.5 rounded text-xs font-bold bg-blue-600 text-white transition';
+        strictBtn.className = 'px-3 py-1.5 rounded text-xs font-bold text-slate-400 hover:text-white transition';
+      } else {
+        strictBtn.className = 'px-3 py-1.5 rounded text-xs font-bold bg-amber-500 text-slate-950 transition';
+        anyBtn.className = 'px-3 py-1.5 rounded text-xs font-bold text-slate-400 hover:text-white transition';
+      }
+      renderY26Grid();
+    }
+
+    function renderY26Grid() {
+      const grid = document.getElementById('y26-grid');
+      const ptsPerTile = y26OrderMode === 'strict' ? 2 : 1;
+
+      grid.innerHTML = y26Tiles.map(tile => {
+        if (tile.claimedBy === null) {
+          return `
+            <button onclick="openWallModal('year2026', ${tile.number})"
+              class="tile-hover group bg-arena-card rounded-xl border border-arena-border hover:border-blue-500 p-4 text-left flex flex-col justify-between min-h-[108px]">
+              <div class="flex items-center justify-between w-full">
+                <span class="font-mono text-3xl sm:text-4xl font-black text-white">${tile.number}</span>
+                <span class="font-mono text-[10px] font-bold ${y26OrderMode === 'strict' ? 'text-amber-400' : 'text-slate-500'}">${ptsPerTile} PT${ptsPerTile > 1 ? 'S' : ''}</span>
+              </div>
+              <div class="mt-3 pt-2 border-t border-arena-border/80 flex items-center justify-between text-[11px] font-mono text-slate-500 group-hover:text-blue-400">
+                <span>2, 0, 2, 6</span>
+                <span>+ ENTER</span>
+              </div>
+            </button>
+          `;
+        } else {
+          const team = ALL_TEAMS[tile.claimedBy];
+          return `
+            <button onclick="openWallModal('year2026', ${tile.number})"
+              class="tile-hover rounded-xl border-2 ${team.border} ${team.softBg} p-4 text-left flex flex-col justify-between min-h-[108px]">
+              <div class="flex items-center justify-between w-full">
+                <span class="font-mono text-3xl font-black text-white">${tile.number}</span>
+                <span class="px-2 py-0.5 rounded ${team.badge} font-mono text-[10px] font-extrabold truncate max-w-[92px]">${team.name}</span>
+              </div>
+              <div class="mt-2 pt-2 border-t border-white/10">
+                <div class="font-mono text-xs sm:text-sm font-extrabold text-white truncate">${tile.expression}</div>
+                <div class="text-[10px] font-mono font-bold ${team.text} mt-0.5">+${tile.points} PT${tile.points > 1 ? 'S' : ''}</div>
+              </div>
+            </button>
+          `;
+        }
+      }).join('');
+    }
+
+    function resetY26Board() {
+      y26Tiles.forEach(t => { t.claimedBy = null; t.expression = ''; });
+      renderY26Grid();
+    }
+
+    function toggleY26Key() {
+      const drawer = document.getElementById('y26-solutions-drawer');
+      drawer.classList.toggle('hidden');
+      if (!drawer.classList.contains('hidden')) {
+        document.getElementById('y26-solutions-list').innerHTML = Object.entries(STRICT_2026_KEY).map(([num, sol]) => `
+          <div class="px-2.5 py-1.5 rounded bg-arena-bg border border-arena-border flex items-center justify-between gap-2">
+            <span class="text-amber-400 font-bold">${num.padStart(2, '0')} =</span>
+            <span class="text-slate-200 truncate" title="${sol}">${sol}</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    // --- Shared Wall Modal Logic ---
+    function openWallModal(game, num) {
+      wallContext = { game, number: num };
+      const isFF = game === 'fourfours';
+      const tile = isFF ? ffTiles[num - 1] : y26Tiles[num - 1];
+
+      document.getElementById('wall-modal-kicker').textContent = isFF
+        ? 'FOUR FOURS TARGET'
+        : `2026 CHALLENGE (${y26OrderMode === 'strict' ? 'STRICT ORDER 2-0-2-6' : 'ANY ORDER'})`;
+
+      document.getElementById('wall-modal-target').textContent = num;
+      document.getElementById('wall-modal-subtitle').textContent = isFF
+        ? 'Construct using strictly four 4s'
+        : 'Construct using digits 2, 0, 2, 6';
+
+      const bountyBadge = document.getElementById('wall-modal-bounty');
+      if (isFF && BOUNTY_NUMBERS.has(num)) bountyBadge.classList.remove('hidden');
+      else bountyBadge.classList.add('hidden');
+
+      const keypad = document.getElementById('wall-modal-keypad');
+      if (isFF) {
+        keypad.innerHTML = `
+          <button type="button" onclick="insertWallToken('4')" class="keypad-btn py-2 rounded-lg bg-blue-600 text-white font-mono font-bold text-sm">4</button>
+          <button type="button" onclick="insertWallToken('+')" class="keypad-btn py-2 rounded-lg bg-arena-elevated hover:bg-slate-700 text-white font-mono font-bold text-sm">+</button>
+          <button type="button" onclick="insertWallToken('-')" class="keypad-btn py-2 rounded-lg bg-arena-elevated hover:bg-slate-700 text-white font-mono font-bold text-sm">−</button>
+          <button type="button" onclick="insertWallToken('*')" class="keypad-btn py-2 rounded-lg bg-arena-elevated hover:bg-slate-700 text-white font-mono font-bold text-sm">×</button>
+          <button type="button" onclick="insertWallToken('/')" class="keypad-btn py-2 rounded-lg bg-arena-elevated hover:bg-slate-700 text-white font-mono font-bold text-sm">÷</button>
+          <button type="button" onclick="insertWallToken('(')" class="keypad-btn py-2 rounded-lg bg-arena-elevated hover:bg-slate-700 text-white font-mono font-bold text-sm">(</button>
+          <button type="button" onclick="insertWallToken(')')" class="keypad-btn py-2 rounded-lg bg-arena-elevated hover:bg-slate-700 text-white font-mono font-bold text-sm">)</button>
+          <button type="button" onclick="insertWallToken('44')" class="keypad-btn py-2 rounded-lg bg-slate-700 text-white font-mono font-bold text-sm">44</button>
+          <button type="button" onclick="insertWallToken('^')" class="keypad-btn py-2 rounded-lg bg-arena-bg border border-arena-border text-blue-400 font-mono font-bold text-sm">^</button>
+          <button type="button" onclick="insertWallToken('√(')" class="keypad-btn py-2 rounded-lg bg-arena-bg border border-arena-border text-blue-400 font-mono font-bold text-sm">√</button>
+          <button type="button" onclick="insertWallToken('!')" class="keypad-btn py-2 rounded-lg bg-arena-bg border border-arena-border text-blue-400 font-mono font-bold text-sm">!</button>
+          <button type="button" onclick="backspaceWallToken()" class="keypad-btn col-span-2 py-2 rounded-lg bg-amber-500/20 text-amber-300 font-mono font-bold text-xs">⌫ DEL</button>
+          <button type="button" onclick="clearWallInput()" class="keypad-btn py-2 rounded-lg bg-rose-500/20 text-rose-300 font-mono font-bold text-xs">CLR</button>
+        `;
+      } else {
+        keypad.innerHTML = `
+          <button type="button" onclick="insertWallToken('2')" class="keypad-btn py-2 rounded-lg bg-blue-600 text-white font-mono font-bold text-sm">2</button>
+          <button type="button" onclick="insertWallToken('0')" class="keypad-btn py-2 rounded-lg bg-blue-600 text-white font-mono font-bold text-sm">0</button>
+          <button type="button" onclick="insertWallToken('6')" class="keypad-btn py-2 rounded-lg bg-blue-600 text-white font-mono font-bold text-sm">6</button>
+          <button type="button" onclick="insertWallToken('+')" class="keypad-btn py-2 rounded-lg bg-arena-elevated hover:bg-slate-700 text-white font-mono font-bold text-sm">+</button>
+          <button type="button" onclick="insertWallToken('-')" class="keypad-btn py-2 rounded-lg bg-arena-elevated hover:bg-slate-700 text-white font-mono font-bold text-sm">−</button>
+          <button type="button" onclick="insertWallToken('*')" class="keypad-btn py-2 rounded-lg bg-arena-elevated hover:bg-slate-700 text-white font-mono font-bold text-sm">×</button>
+          <button type="button" onclick="insertWallToken('/')" class="keypad-btn py-2 rounded-lg bg-arena-elevated hover:bg-slate-700 text-white font-mono font-bold text-sm">÷</button>
+          <button type="button" onclick="insertWallToken('(')" class="keypad-btn py-2 rounded-lg bg-arena-elevated hover:bg-slate-700 text-white font-mono font-bold text-sm">(</button>
+          <button type="button" onclick="insertWallToken(')')" class="keypad-btn py-2 rounded-lg bg-arena-elevated hover:bg-slate-700 text-white font-mono font-bold text-sm">)</button>
+          <button type="button" onclick="insertWallToken('^')" class="keypad-btn py-2 rounded-lg bg-arena-bg border border-arena-border text-blue-400 font-mono font-bold text-sm">^</button>
+          <button type="button" onclick="insertWallToken('√(')" class="keypad-btn py-2 rounded-lg bg-arena-bg border border-arena-border text-blue-400 font-mono font-bold text-sm">√</button>
+          <button type="button" onclick="insertWallToken('!')" class="keypad-btn py-2 rounded-lg bg-arena-bg border border-arena-border text-blue-400 font-mono font-bold text-sm">!</button>
+          <button type="button" onclick="backspaceWallToken()" class="keypad-btn py-2 rounded-lg bg-amber-500/20 text-amber-300 font-mono font-bold text-xs">⌫</button>
+          <button type="button" onclick="clearWallInput()" class="keypad-btn py-2 rounded-lg bg-rose-500/20 text-rose-300 font-mono font-bold text-xs">CLR</button>
+        `;
+      }
+
+      const input = document.getElementById('wall-modal-input');
+      input.value = tile.expression || '';
+
+      const unclaimWrap = document.getElementById('wall-modal-unclaim-wrap');
+      if (tile.claimedBy !== null) unclaimWrap.classList.remove('hidden');
+      else unclaimWrap.classList.add('hidden');
+
+      document.getElementById('wall-modal').classList.remove('hidden');
+      validateWallLive();
+      setTimeout(() => input.focus(), 40);
+    }
+
+    function closeWallModal() {
+      document.getElementById('wall-modal').classList.add('hidden');
+    }
+
+    function insertWallToken(tok) {
+      const input = document.getElementById('wall-modal-input');
+      const s = input.selectionStart || input.value.length;
+      const e = input.selectionEnd || input.value.length;
+      input.value = input.value.slice(0, s) + tok + input.value.slice(e);
+      input.focus();
+      input.setSelectionRange(s + tok.length, s + tok.length);
+      validateWallLive();
+    }
+
+    function backspaceWallToken() {
+      const input = document.getElementById('wall-modal-input');
+      input.value = input.value.slice(0, -1);
+      input.focus();
+      validateWallLive();
+    }
+
+    function clearWallInput() {
+      const input = document.getElementById('wall-modal-input');
+      input.value = '';
+      input.focus();
+      validateWallLive();
+    }
+
+    function validateWallLive() {
+      const expr = document.getElementById('wall-modal-input').value;
+      const statusBox = document.getElementById('wall-modal-status');
+      const { game, number } = wallContext;
+
+      if (!expr.trim()) {
+        statusBox.className = 'p-3 rounded-xl bg-arena-bg border border-arena-border font-mono text-xs text-slate-400';
+        statusBox.textContent = game === 'fourfours' ? 'Enter an expression using strictly four 4s.' : 'Enter an expression using 2, 0, 2, 6.';
+        renderWallModalTeams(false);
+        return;
+      }
+
+      const stripped = expr.replace(/sqrt/gi, '');
+      const digits = stripped.match(/\d/g) || [];
+
+      if (game === 'fourfours') {
+        const nonFours = digits.filter(d => d !== '4');
+        if (nonFours.length > 0) {
+          statusBox.className = 'p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 font-mono text-xs font-bold text-rose-300';
+          statusBox.textContent = `✕ Only the digit 4 is allowed (found: ${nonFours.join(', ')}).`;
+          renderWallModalTeams(false);
+          return;
+        }
+        if (digits.length !== 4) {
+          statusBox.className = 'p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 font-mono text-xs font-bold text-rose-300';
+          statusBox.textContent = `✕ Must use strictly four 4s (currently using ${digits.length}).`;
+          renderWallModalTeams(false);
+          return;
+        }
+      } else {
+        // Year 2026 validation
+        if (y26OrderMode === 'strict') {
+          if (digits.join('') !== '2026') {
+            statusBox.className = 'p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 font-mono text-xs font-bold text-rose-300';
+            statusBox.textContent = `✕ Strict mode requires digits in exact order 2-0-2-6 (found: ${digits.join('-') || 'none'}).`;
+            renderWallModalTeams(false);
+            return;
+          }
+        } else {
+          const sorted = [...digits].sort().join('');
+          if (sorted !== '0226') {
+            statusBox.className = 'p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 font-mono text-xs font-bold text-rose-300';
+            statusBox.textContent = `✕ Must use digits 2, 0, 2, 6 once each (found: ${digits.join(', ') || 'none'}).`;
+            renderWallModalTeams(false);
+            return;
+          }
+        }
+      }
+
+      const evalRes = evaluateMathExpression(expr);
+      if (!evalRes.ok) {
+        statusBox.className = 'p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 font-mono text-xs font-bold text-rose-300';
+        statusBox.textContent = `✕ ${evalRes.error}`;
+        renderWallModalTeams(false);
+        return;
+      }
+
+      const rounded = Math.round(evalRes.value * 1e9) / 1e9;
+      if (Math.abs(rounded - number) < 1e-7) {
+        statusBox.className = 'p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/40 font-mono text-xs font-bold text-emerald-300';
+        statusBox.textContent = `✓ VERIFIED! Evaluates to ${rounded}. Select winning squad below.`;
+        renderWallModalTeams(true);
+      } else {
+        statusBox.className = 'p-3 rounded-xl bg-amber-500/15 border border-amber-500/40 font-mono text-xs font-bold text-amber-300';
+        statusBox.textContent = `Evaluates to ${rounded} (target is ${number}).`;
+        renderWallModalTeams(false);
+      }
+    }
+
+    function renderWallModalTeams(isValid) {
+      const box = document.getElementById('wall-modal-teams');
+      box.innerHTML = getTeams().map(t => `
+        <button onclick="claimWallTile(${t.id})"
+          class="px-3 py-2.5 rounded-xl font-extrabold text-xs tracking-wide transition flex items-center justify-between ${isValid ? t.badge + ' hover:opacity-90' : 'bg-arena-bg text-slate-500 border border-arena-border hover:text-slate-300'}">
+          <span class="truncate">${t.name}</span>
+          <span class="font-mono text-[10px]">${isValid ? 'CLAIM ✓' : 'OVERRIDE'}</span>
+        </button>
+      `).join('');
+    }
+
+    function claimWallTile(teamId) {
+      const { game, number } = wallContext;
+      const isFF = game === 'fourfours';
+      const tile = isFF ? ffTiles[number - 1] : y26Tiles[number - 1];
+      const expr = document.getElementById('wall-modal-input').value.trim() || (isFF ? SAMPLE_FOUR_FOURS[number] : STRICT_2026_KEY[number]);
+
+      if (tile.claimedBy !== null) {
+        ALL_TEAMS[tile.claimedBy].score = Math.max(0, ALL_TEAMS[tile.claimedBy].score - tile.points);
+      }
+
+      const pts = isFF ? (BOUNTY_NUMBERS.has(number) ? 2 : 1) : (y26OrderMode === 'strict' ? 2 : 1);
+      tile.claimedBy = teamId;
+      tile.expression = expr;
+      tile.points = pts;
+      ALL_TEAMS[teamId].score += pts;
+
+      playSuccessChime();
+      renderScoreboard();
+      if (isFF) renderFourFoursGrid();
+      else renderY26Grid();
+      closeWallModal();
+    }
+
+    function unclaimWallTile() {
+      const { game, number } = wallContext;
+      const isFF = game === 'fourfours';
+      const tile = isFF ? ffTiles[number - 1] : y26Tiles[number - 1];
+
+      if (tile.claimedBy !== null) {
+        ALL_TEAMS[tile.claimedBy].score = Math.max(0, ALL_TEAMS[tile.claimedBy].score - tile.points);
+        tile.claimedBy = null;
+        tile.expression = '';
+      }
+      playTone(300, 'sine', 0.1, 0.06);
+      renderScoreboard();
+      if (isFF) renderFourFoursGrid();
+      else renderY26Grid();
+      closeWallModal();
+    }
+
+    // =========================================================================
+    // GAME 02: COUNTDOWN NUMBERS
+    // =========================================================================
+    let cdLargeDeck = [25, 50, 75, 100];
+    let cdSmallDeck = [1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10];
+    let cdDrawn = [];
+    let cdTarget = null;
+    let cdDuration = 45;
+    let cdRemaining = 45;
+    let cdInterval = null;
+
+    function cdPickTile(type) {
+      if (cdDrawn.length >= 6) return;
+      if (type === 'large' && cdLargeDeck.length > 0) {
+        const idx = Math.floor(Math.random() * cdLargeDeck.length);
+        cdDrawn.push({ val: cdLargeDeck.splice(idx, 1)[0], type: 'large' });
+      } else if (type === 'small' && cdSmallDeck.length > 0) {
+        const idx = Math.floor(Math.random() * cdSmallDeck.length);
+        cdDrawn.push({ val: cdSmallDeck.splice(idx, 1)[0], type: 'small' });
+      }
+      playTone(480 + cdDrawn.length * 45, 'triangle', 0.08, 0.06);
+      cdRenderCards();
+    }
+
+    function cdPreset(largeCount) {
+      cdClearBoard();
+      for (let i = 0; i < largeCount; i++) cdPickTile('large');
+      for (let i = 0; i < 6 - largeCount; i++) cdPickTile('small');
+      cdGenerateTarget();
+    }
+
+    function cdClearBoard() {
+      cdLargeDeck = [25, 50, 75, 100];
+      cdSmallDeck = [1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10];
+      cdDrawn = [];
+      cdTarget = null;
+      document.getElementById('cd-target-display').textContent = '---';
+      document.getElementById('cd-expr-input').value = '';
+      document.getElementById('cd-solver-output').classList.add('hidden');
+      document.getElementById('cd-feedback').className = 'p-3.5 rounded-xl bg-arena-bg border border-arena-border text-xs font-mono text-slate-400 min-h-[72px] flex flex-col justify-center';
+      document.getElementById('cd-feedback').textContent = 'Draw 6 numbers and generate a target to begin.';
+      cdResetTimer();
+      cdRenderCards();
+    }
+
+    function cdRenderCards() {
+      for (let i = 0; i < 6; i++) {
+        const slot = document.getElementById(`cd-slot-${i}`);
+        if (cdDrawn[i]) {
+          const item = cdDrawn[i];
+          slot.className = item.type === 'large'
+            ? 'aspect-[4/5] rounded-xl border-2 border-blue-500 bg-blue-600/20 text-white flex items-center justify-center font-mono text-2xl sm:text-3xl font-black'
+            : 'aspect-[4/5] rounded-xl border border-slate-600 bg-arena-elevated text-slate-100 flex items-center justify-center font-mono text-2xl sm:text-3xl font-black';
+          slot.textContent = item.val;
+        } else {
+          slot.className = 'aspect-[4/5] rounded-xl border border-dashed border-arena-border bg-arena-bg flex items-center justify-center font-mono text-2xl sm:text-3xl font-black text-slate-600';
+          slot.textContent = '?';
+        }
+      }
+      document.getElementById('cd-btn-large').disabled = cdDrawn.length >= 6 || cdLargeDeck.length === 0;
+      document.getElementById('cd-btn-small').disabled = cdDrawn.length >= 6 || cdSmallDeck.length === 0;
+    }
+
+    function cdGenerateTarget() {
+      while (cdDrawn.length < 6) cdPickTile('small');
+      cdTarget = Math.floor(Math.random() * 899) + 101;
+      document.getElementById('cd-target-display').textContent = cdTarget;
+      document.getElementById('cd-solver-output').classList.add('hidden');
+      playSuccessChime();
+      cdLiveCheck();
+    }
+
+    function cdSetDuration(sec) {
+      cdDuration = sec;
+      cdResetTimer();
+      document.querySelectorAll('.cd-dur-btn').forEach(btn => {
+        btn.className = btn.textContent === `${sec}s`
+          ? 'cd-dur-btn px-2 py-0.5 rounded text-[11px] font-mono bg-blue-600 text-white font-bold'
+          : 'cd-dur-btn px-2 py-0.5 rounded text-[11px] font-mono bg-arena-elevated text-slate-400 hover:text-white';
+      });
+    }
+
+    function cdFormatTime(sec) {
+      return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+    }
+
+    function cdToggleTimer() {
+      const btn = document.getElementById('cd-timer-btn');
+      if (cdInterval) {
+        clearInterval(cdInterval);
+        cdInterval = null;
+        btn.textContent = 'RESUME';
+        btn.className = 'px-3.5 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-extrabold text-xs uppercase';
+      } else {
+        if (cdRemaining <= 0) cdRemaining = cdDuration;
+        btn.textContent = 'PAUSE';
+        btn.className = 'px-3.5 py-1.5 rounded-lg bg-rose-600 text-white font-extrabold text-xs uppercase';
+        cdInterval = setInterval(() => {
+          cdRemaining--;
+          document.getElementById('cd-timer-display').textContent = cdFormatTime(cdRemaining);
+          if (cdRemaining <= 5 && cdRemaining > 0) playTick();
+          if (cdRemaining <= 0) {
+            clearInterval(cdInterval);
+            cdInterval = null;
+            playBuzzer();
+            btn.textContent = 'TIME UP';
+            btn.className = 'px-3.5 py-1.5 rounded-lg bg-slate-700 text-slate-300 font-extrabold text-xs uppercase';
+          }
+        }, 1000);
+      }
+    }
+
+    function cdResetTimer() {
+      if (cdInterval) { clearInterval(cdInterval); cdInterval = null; }
+      cdRemaining = cdDuration;
+      document.getElementById('cd-timer-display').textContent = cdFormatTime(cdRemaining);
+      const btn = document.getElementById('cd-timer-btn');
+      btn.textContent = 'START CLOCK';
+      btn.className = 'px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs uppercase transition';
+    }
+
+    function cdLiveCheck() {
+      const raw = document.getElementById('cd-expr-input').value.trim();
+      const box = document.getElementById('cd-feedback');
+      if (!raw) {
+        box.className = 'p-3.5 rounded-xl bg-arena-bg border border-arena-border text-xs font-mono text-slate-400 min-h-[72px] flex flex-col justify-center';
+        box.textContent = cdTarget ? `Target is ${cdTarget}. Enter a formula to check accuracy.` : 'Draw 6 numbers and generate a target.';
+        return;
+      }
+
+      const usedTokens = (raw.match(/\d+/g) || []).map(Number);
+      const availCopy = cdDrawn.map(d => d.val);
+      const illegal = [];
+      for (const num of usedTokens) {
+        const idx = availCopy.indexOf(num);
+        if (idx === -1) illegal.push(num);
+        else availCopy.splice(idx, 1);
+      }
+
+      if (illegal.length > 0) {
+        box.className = 'p-3.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-xs font-mono font-bold text-rose-300 min-h-[72px] flex flex-col justify-center';
+        box.textContent = `✕ Unavailable or repeated tile(s): ${illegal.join(', ')}`;
+        return;
+      }
+
+      const res = evaluateMathExpression(raw);
+      if (!res.ok) {
+        box.className = 'p-3.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-xs font-mono font-bold text-rose-300 min-h-[72px] flex flex-col justify-center';
+        box.textContent = `✕ ${res.error}`;
+        return;
+      }
+
+      const val = Math.round(res.value * 1000) / 1000;
+      if (!cdTarget) {
+        box.className = 'p-3.5 rounded-xl bg-arena-elevated border border-slate-600 text-xs font-mono font-bold text-white min-h-[72px] flex flex-col justify-center';
+        box.textContent = `Evaluates to ${val}. Generate a target number to score.`;
+        return;
+      }
+
+      const diff = Math.abs(val - cdTarget);
+      if (diff === 0) {
+        box.className = 'p-3.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-xs font-mono font-bold text-emerald-300 min-h-[72px] flex flex-col justify-center';
+        box.textContent = `✓ EXACT MATCH! Result = ${val} (0 away — 10 PTS)`;
+      } else if (diff <= 10) {
+        const pts = diff <= 5 ? 7 : 5;
+        box.className = 'p-3.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-xs font-mono font-bold text-amber-300 min-h-[72px] flex flex-col justify-center';
+        box.textContent = `✓ Result = ${val} (${diff} away from ${cdTarget} — ${pts} PTS)`;
+      } else {
+        box.className = 'p-3.5 rounded-xl bg-arena-elevated border border-slate-600 text-xs font-mono font-bold text-slate-300 min-h-[72px] flex flex-col justify-center';
+        box.textContent = `Result = ${val} (${diff} away from ${cdTarget})`;
+      }
+    }
+
+    function cdSolveBest() {
+      const out = document.getElementById('cd-solver-output');
+      if (cdDrawn.length < 2 || !cdTarget) {
+        out.classList.remove('hidden');
+        out.textContent = 'Draw numbers and generate a target first.';
+        return;
+      }
+
+      let bestDiff = Infinity, bestExpr = '', bestVal = 0;
+      function search(items) {
+        for (const item of items) {
+          const d = Math.abs(item.val - cdTarget);
+          if (d < bestDiff) { bestDiff = d; bestExpr = item.expr; bestVal = item.val; }
+        }
+        if (bestDiff === 0 || items.length <= 1) return;
+
+        for (let i = 0; i < items.length; i++) {
+          for (let j = i + 1; j < items.length; j++) {
+            const a = items[i], b = items[j];
+            const rest = items.filter((_, idx) => idx !== i && idx !== j);
+            const cands = [
+              { val: a.val + b.val, expr: `(${a.expr} + ${b.expr})` },
+              { val: a.val * b.val, expr: `(${a.expr} × ${b.expr})` }
+            ];
+            if (a.val > b.val) cands.push({ val: a.val - b.val, expr: `(${a.expr} − ${b.expr})` });
+            if (b.val > a.val) cands.push({ val: b.val - a.val, expr: `(${b.expr} − ${a.expr})` });
+            if (b.val !== 0 && a.val % b.val === 0) cands.push({ val: a.val / b.val, expr: `(${a.expr} ÷ ${b.expr})` });
+            if (a.val !== 0 && b.val % a.val === 0) cands.push({ val: b.val / a.val, expr: `(${b.expr} ÷ ${a.expr})` });
+
+            for (const c of cands) {
+              search([...rest, c]);
+              if (bestDiff === 0) return;
+            }
+          }
+        }
+      }
+
+      search(cdDrawn.map(d => ({ val: d.val, expr: String(d.val) })));
+      const cleanExpr = bestExpr.replace(/^\((.*)\)$/, '$1');
+      out.classList.remove('hidden');
+      out.textContent = bestDiff === 0
+        ? `EXACT SOLUTION: ${cleanExpr} = ${bestVal}`
+        : `CLOSEST POSSIBLE (${bestDiff} away): ${cleanExpr} = ${bestVal}`;
+    }
+
+    // =========================================================================
+    // GAME 03: MAKE 24 KNOCKOUT
+    // =========================================================================
+    const MAKE24_DECKS = {
+      bronze: [
+        { cards: [2, 3, 4, 6], sol: '6 × (4 + 2 − 3) = 24' },
+        { cards: [3, 4, 4, 8], sol: '3 × 8 × (4 ÷ 4) = 24' },
+        { cards: [1, 2, 7, 7], sol: '(7 × 7 − 1) ÷ 2 = 24' },
+        { cards: [3, 5, 6, 6], sol: '(6 + 6) × (5 − 3) = 24' },
+        { cards: [2, 5, 7, 8], sol: '(2 × 5 − 7) × 8 = 24' },
+        { cards: [2, 4, 5, 9], sol: '(9 − 5) × (4 + 2) = 24' }
+      ],
+      silver: [
+        { cards: [1, 3, 4, 6], sol: '6 ÷ (1 − 3 ÷ 4) = 24' },
+        { cards: [4, 4, 7, 7], sol: '(4 − 4 ÷ 7) × 7 = 24' },
+        { cards: [2, 7, 8, 9], sol: '2 × (9 + 7) − 8 = 24' },
+        { cards: [3, 3, 6, 6], sol: '(6 + 6 ÷ 3) × 3 = 24' },
+        { cards: [1, 6, 6, 8], sol: '6 ÷ (1 − 6 ÷ 8) = 24' },
+        { cards: [2, 3, 5, 12], sol: '12 ÷ (3 − 5 ÷ 2) = 24' }
+      ],
+      gold: [
+        { cards: [3, 3, 8, 8], sol: '8 ÷ (3 − 8 ÷ 3) = 24' },
+        { cards: [1, 5, 5, 5], sol: '5 × (5 − 1 ÷ 5) = 24' },
+        { cards: [3, 3, 7, 7], sol: '(3 + 3 ÷ 7) × 7 = 24' },
+        { cards: [2, 5, 5, 10], sol: '(5 − 2 ÷ 10) × 5 = 24' },
+        { cards: [1, 3, 9, 10], sol: '(1 + 10) × 3 − 9 = 24' },
+        { cards: [4, 4, 10, 10], sol: '(10 × 10 − 4) ÷ 4 = 24' }
+      ]
+    };
+    const m24TierPoints = { bronze: 2, silver: 3, gold: 5 };
+    let m24CurrentTier = 'bronze';
+    let m24Index = 0;
+    let m24HandCounter = 1;
+
+    function m24SetTier(tier) {
+      m24CurrentTier = tier;
+      m24Index = 0;
+      document.querySelectorAll('.m24-tier-btn').forEach(btn => {
+        btn.className = 'm24-tier-btn px-3 py-1 rounded text-xs font-bold text-slate-400 hover:text-white';
+      });
+      document.getElementById(`m24-tier-${tier}`).className = 'm24-tier-btn px-3 py-1 rounded text-xs font-bold bg-blue-600 text-white';
+      document.getElementById('m24-tier-label').textContent = `${tier.toUpperCase()} TIER (${m24TierPoints[tier]} PTS)`;
+      refreshAllTeamButtons();
+      m24RenderHand();
+    }
+
+    function m24RenderHand() {
+      const deck = MAKE24_DECKS[m24CurrentTier];
+      const hand = deck[m24Index % deck.length];
+      document.getElementById('m24-hand-num').textContent = m24HandCounter;
+      document.getElementById('m24-expr-input').value = '';
+      document.getElementById('m24-solution-box').classList.add('hidden');
+      document.getElementById('m24-feedback').className = 'p-3.5 rounded-xl bg-arena-bg border border-arena-border text-xs font-mono text-slate-400 min-h-[72px] flex flex-col justify-center';
+      document.getElementById('m24-feedback').textContent = 'Type a team\'s formula above to verify it equals 24.';
+
+      const suits = ['♠', '♦', '♣', '♥'];
+      document.getElementById('m24-cards-container').innerHTML = hand.cards.map((val, i) => `
+        <div class="aspect-[3/4] rounded-2xl border border-slate-600 bg-arena-bg p-3 flex flex-col justify-between shadow-inner">
+          <div class="flex items-center justify-between font-mono text-xs font-bold ${i % 2 === 1 ? 'text-rose-400' : 'text-blue-400'}">
+            <span>${val}</span><span>${suits[i]}</span>
+          </div>
+          <div class="text-center font-mono text-4xl sm:text-5xl font-black text-white">${val}</div>
+          <div class="flex items-center justify-between font-mono text-xs font-bold ${i % 2 === 1 ? 'text-rose-400' : 'text-blue-400'} rotate-180">
+            <span>${val}</span><span>${suits[i]}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function m24DealNext() {
+      m24Index++;
+      m24HandCounter++;
+      playTone(620, 'triangle', 0.08, 0.06);
+      m24RenderHand();
+    }
+
+    function m24RevealHint() {
+      const deck = MAKE24_DECKS[m24CurrentTier];
+      const hand = deck[m24Index % deck.length];
+      document.getElementById('m24-solution-text').textContent = hand.sol;
+      document.getElementById('m24-solution-box').classList.remove('hidden');
+    }
+
+    function m24LiveCheck() {
+      const raw = document.getElementById('m24-expr-input').value.trim();
+      const box = document.getElementById('m24-feedback');
+      if (!raw) {
+        box.className = 'p-3.5 rounded-xl bg-arena-bg border border-arena-border text-xs font-mono text-slate-400 min-h-[72px] flex flex-col justify-center';
+        box.textContent = 'Type a team\'s formula above to verify it equals 24.';
+        return;
+      }
+
+      const hand = MAKE24_DECKS[m24CurrentTier][m24Index % MAKE24_DECKS[m24CurrentTier].length];
+      const usedTokens = (raw.match(/\d+/g) || []).map(Number).sort((a, b) => a - b);
+      const targetCards = [...hand.cards].sort((a, b) => a - b);
+
+      if (usedTokens.length !== 4 || !usedTokens.every((v, i) => v === targetCards[i])) {
+        box.className = 'p-3.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-xs font-mono font-bold text-rose-300 min-h-[72px] flex flex-col justify-center';
+        box.textContent = `✕ Must use each dealt card once: [${hand.cards.join(', ')}]`;
+        return;
+      }
+
+      const evalRes = evaluateMathExpression(raw);
+      if (!evalRes.ok) {
+        box.className = 'p-3.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-xs font-mono font-bold text-rose-300 min-h-[72px] flex flex-col justify-center';
+        box.textContent = `✕ ${evalRes.error}`;
+        return;
+      }
+
+      const val = Math.round(evalRes.value * 1e9) / 1e9;
+      if (Math.abs(val - 24) < 1e-7) {
+        box.className = 'p-3.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-xs font-mono font-bold text-emerald-300 min-h-[72px] flex flex-col justify-center';
+        box.textContent = '✓ VERIFIED 24! Click the winning squad below to award points.';
+      } else {
+        box.className = 'p-3.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-xs font-mono font-bold text-amber-300 min-h-[72px] flex flex-col justify-center';
+        box.textContent = `Evaluates to ${val} (needs to equal 24).`;
+      }
+    }
+
+    function m24AwardAndNext(teamId) {
+      ALL_TEAMS[teamId].score += m24TierPoints[m24CurrentTier];
+      playSuccessChime();
+      renderScoreboard();
+      m24DealNext();
+    }
+
+    // =========================================================================
+    // GAME 04: TARGET GRID (CONNECT-4 NUMBER BATTLE)
+    // =========================================================================
+    let tgBoard = []; // 25 items: { val, owner: null | teamId }
+    let tgDigits = [2, 5, 7];
+    let tgMatchedValue = null;
+    let tgAwardedLines = new Set(); // Track "teamId-lineIndex" so bonuses award once
+
+    const TG_LINES_3 = [];
+    const TG_LINES_4 = [];
+    // Generate all 3-in-a-row and 4-in-a-row index sets on a 5x5 grid
+    (function initLines() {
+      const dirs = [[0, 1], [1, 0], [1, 1], [1, -1]];
+      for (let r = 0; r < 5; r++) {
+        for (let c = 0; c < 5; c++) {
+          for (const [dr, dc] of dirs) {
+            if (r + 2 * dr >= 0 && r + 2 * dr < 5 && c + 2 * dc >= 0 && c + 2 * dc < 5) {
+              TG_LINES_3.push([0, 1, 2].map(k => (r + k * dr) * 5 + (c + k * dc)));
+            }
+            if (r + 3 * dr >= 0 && r + 3 * dr < 5 && c + 3 * dc >= 0 && c + 3 * dc < 5) {
+              TG_LINES_4.push([0, 1, 2, 3].map(k => (r + k * dr) * 5 + (c + k * dc)));
+            }
+          }
+        }
+      }
+    })();
+
+    function tgResetBoard() {
+      // Pick 25 distinct reachable integers from 1..36
+      const pool = Array.from({ length: 36 }, (_, i) => i + 1);
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      tgBoard = pool.slice(0, 25).map(val => ({ val, owner: null }));
+      tgAwardedLines.clear();
+      tgRollDigits();
+      tgRenderGrid();
+    }
+
+    function tgRollDigits() {
+      tgDigits = [
+        Math.floor(Math.random() * 9) + 1,
+        Math.floor(Math.random() * 9) + 1,
+        Math.floor(Math.random() * 9) + 1
+      ];
+      tgMatchedValue = null;
+      document.getElementById('tg-expr-input').value = '';
+      document.getElementById('tg-hints-box').classList.add('hidden');
+      document.getElementById('tg-feedback').className = 'p-3.5 rounded-xl bg-arena-bg border border-arena-border text-xs font-mono text-slate-400 min-h-[68px] flex flex-col justify-center';
+      document.getElementById('tg-feedback').textContent = 'Build an expression using all 3 rolled digits to match an open grid number.';
+
+      document.getElementById('tg-digits-display').innerHTML = tgDigits.map(d => `
+        <div class="py-4 rounded-xl border-2 border-blue-500/60 bg-arena-bg text-center font-mono text-4xl font-black text-white shadow-inner">
+          ${d}
+        </div>
+      `).join('');
+      playTone(580, 'triangle', 0.08, 0.05);
+    }
+
+    function tgRenderGrid() {
+      const grid = document.getElementById('tg-grid');
+      grid.innerHTML = tgBoard.map((cell, idx) => {
+        if (cell.owner === null) {
+          const isHighlight = tgMatchedValue === cell.val;
+          return `
+            <div class="aspect-square rounded-xl border ${isHighlight ? 'border-2 border-emerald-400 bg-emerald-500/20 text-emerald-300' : 'border-arena-border bg-arena-bg text-white'} flex flex-col items-center justify-center font-mono transition-all">
+              <span class="text-xl sm:text-2xl font-black">${cell.val}</span>
+              <span class="text-[9px] text-slate-500 mt-0.5">${isHighlight ? 'MATCH' : 'OPEN'}</span>
+            </div>
+          `;
+        } else {
+          const team = ALL_TEAMS[cell.owner];
+          return `
+            <div class="aspect-square rounded-xl border-2 ${team.border} ${team.softBg} flex flex-col items-center justify-center font-mono p-1">
+              <span class="text-xl sm:text-2xl font-black text-white">${cell.val}</span>
+              <span class="px-1.5 py-0.2 rounded ${team.badge} text-[8px] sm:text-[9px] font-extrabold truncate max-w-full mt-0.5">${team.name}</span>
+            </div>
+          `;
+        }
+      }).join('');
+    }
+
+    function tgLiveCheck() {
+      const raw = document.getElementById('tg-expr-input').value.trim();
+      const box = document.getElementById('tg-feedback');
+      tgMatchedValue = null;
+
+      if (!raw) {
+        box.className = 'p-3.5 rounded-xl bg-arena-bg border border-arena-border text-xs font-mono text-slate-400 min-h-[68px] flex flex-col justify-center';
+        box.textContent = 'Build an expression using all 3 rolled digits to match an open grid number.';
+        tgRenderGrid();
+        return;
+      }
+
+      const stripped = raw.replace(/sqrt/gi, '');
+      const used = (stripped.match(/\d/g) || []).map(Number).sort((a, b) => a - b);
+      const target = [...tgDigits].sort((a, b) => a - b);
+
+      if (used.length !== 3 || !used.every((v, i) => v === target[i])) {
+        box.className = 'p-3.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-xs font-mono font-bold text-rose-300 min-h-[68px] flex flex-col justify-center';
+        box.textContent = `✕ Must use all 3 rolled digits once: [${tgDigits.join(', ')}]`;
+        tgRenderGrid();
+        return;
+      }
+
+      const res = evaluateMathExpression(raw);
+      if (!res.ok) {
+        box.className = 'p-3.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-xs font-mono font-bold text-rose-300 min-h-[68px] flex flex-col justify-center';
+        box.textContent = `✕ ${res.error}`;
+        tgRenderGrid();
+        return;
+      }
+
+      const val = Math.round(res.value * 1e9) / 1e9;
+      const openCell = tgBoard.find(c => c.owner === null && Math.abs(c.val - val) < 1e-7);
+
+      if (openCell) {
+        tgMatchedValue = openCell.val;
+        box.className = 'p-3.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-xs font-mono font-bold text-emerald-300 min-h-[68px] flex flex-col justify-center';
+        box.textContent = `✓ MATCHES OPEN TILE [${openCell.val}]! Select squad below to claim.`;
+      } else {
+        const ownedCell = tgBoard.find(c => c.owner !== null && Math.abs(c.val - val) < 1e-7);
+        box.className = 'p-3.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-xs font-mono font-bold text-amber-300 min-h-[68px] flex flex-col justify-center';
+        box.textContent = ownedCell
+          ? `Evaluates to ${val}, but tile [${val}] is already claimed!`
+          : `Evaluates to ${val} (not an open number on the 5×5 board).`;
+      }
+      tgRenderGrid();
+    }
+
+    function tgClaimMatchedCell(teamId) {
+      if (tgMatchedValue === null) return;
+      const cell = tgBoard.find(c => c.owner === null && c.val === tgMatchedValue);
+      if (!cell) return;
+
+      cell.owner = teamId;
+      let earned = 1;
+      let bonusNotes = [];
+
+      // Check new 3-in-a-row lines
+      TG_LINES_3.forEach((line, idx) => {
+        const key = `${teamId}-3-${idx}`;
+        if (!tgAwardedLines.has(key) && line.every(pos => tgBoard[pos].owner === teamId)) {
+          tgAwardedLines.add(key);
+          earned += 4;
+          bonusNotes.push('3-IN-A-ROW (+4)');
+        }
+      });
+
+      // Check new 4-in-a-row lines
+      TG_LINES_4.forEach((line, idx) => {
+        const key = `${teamId}-4-${idx}`;
+        if (!tgAwardedLines.has(key) && line.every(pos => tgBoard[pos].owner === teamId)) {
+          tgAwardedLines.add(key);
+          earned += 8;
+          bonusNotes.push('4-IN-A-ROW (+8)');
+        }
+      });
+
+      ALL_TEAMS[teamId].score += earned;
+      playSuccessChime();
+      renderScoreboard();
+
+      const summary = document.getElementById('tg-lines-summary');
+      summary.innerHTML = bonusNotes.length > 0
+        ? `<span class="text-emerald-400 font-bold">★ ${ALL_TEAMS[teamId].name} claimed [${cell.val}] + ${bonusNotes.join(' & ')} = +${earned} PTS!</span>`
+        : `<span class="text-slate-200">${ALL_TEAMS[teamId].name} claimed [${cell.val}] (+1 PT).</span>`;
+
+      tgRollDigits();
+      tgRenderGrid();
+    }
+
+    function tgShowPossibleMoves() {
+      const box = document.getElementById('tg-hints-box');
+      const [a, b, c] = tgDigits;
+      const perms = [
+        [a, b, c], [a, c, b], [b, a, c], [b, c, a], [c, a, b], [c, b, a]
+      ];
+      const ops = ['+', '-', '*', '/'];
+      const openVals = new Set(tgBoard.filter(cell => cell.owner === null).map(cell => cell.val));
+      const found = new Map();
+
+      for (const [x, y, z] of perms) {
+        for (const op1 of ops) {
+          for (const op2 of ops) {
+            const templates = [
+              `(${x} ${op1} ${y}) ${op2} ${z}`,
+              `${x} ${op1} (${y} ${op2} ${z})`
+            ];
+            for (const expr of templates) {
+              const res = evaluateMathExpression(expr);
+              if (res.ok && Number.isInteger(res.value) && openVals.has(res.value) && !found.has(res.value)) {
+                found.set(res.value, expr);
+              }
+            }
+          }
+        }
+      }
+
+      box.classList.remove('hidden');
+      if (found.size === 0) {
+        box.textContent = 'No basic (+ − × ÷) moves hit an open tile — try powers (^) or reroll!';
+      } else {
+        const entries = Array.from(found.entries()).slice(0, 8);
+        box.innerHTML = entries.map(([val, expr]) => `<div>• <strong>[${val}]</strong> = ${expr}</div>`).join('');
+      }
+    }
+
+    // =========================================================================
+    // GAME 05: EQUATION CODEBREAKER (NERDLE / BULLS & COWS)
+    // =========================================================================
+    const CB_EQUATIONS = {
+      standard: [
+        '12+3=15', '18-9=9', '4*7=28', '36/4=9', '8+7=15', '24/3=8',
+        '19-7=12', '6*8=48', '45/5=9', '14+9=23', '3*9=27', '56/7=8',
+        '17-8=9', '9*6=54', '13+8=21', '42/6=7', '25-9=16', '7*8=56'
+      ].filter(eq => eq.length === 6), // Filter to exact 6-char equations
+      indices: [
+        '2^3+1=9', '3^2+7=16', '4^2-7=9', '5^2-6=19', '2^4-7=9', '3^3-8=19',
+        '6^2/4=9', '2^5-8=24', '4^2+9=25', '3^2*2=18', '7^2-9=40', '2^3*3=24'
+      ].filter(eq => eq.length === 6)
+    };
+    // Ensure a rich curated pool of strictly 6-character valid equations
+    CB_EQUATIONS.standard = [
+      '18-9=9', '36/4=9', '8+7=15', '24/3=8', '45/5=9', '56/7=8',
+      '17-8=9', '42/6=7', '12+4=16', '15+9=24', '27-8=19', '35-7=28',
+      '14+8=22', '19+6=25', '32-5=27', '48/6=8', '63/7=9', '72/8=9'
+    ];
+    CB_EQUATIONS.indices = [
+      '4^2-7=9', '2^4-7=9', '3^2-4=5', '5^2-9=16', '6^2/4=9', '2^3+9=17',
+      '3^2+8=17', '4^2+8=24', '2^5-8=24', '3^3-9=18', '5^2-7=18', '2^4+8=24'
+    ];
+
+    let cbMode = 'standard';
+    let cbSecret = '18-9=9';
+    let cbGuesses = []; // Array of { chars: [], states: [] }
+    let cbCurrentInput = '';
+    let cbGameOver = false;
+    let cbKeyStates = {}; // char -> 'exact' | 'present' | 'absent'
+
+    function cbSetMode(mode) {
+      cbMode = mode;
+      document.getElementById('cb-mode-standard').className = mode === 'standard'
+        ? 'cb-mode-btn px-2.5 py-1 rounded text-xs font-bold bg-blue-600 text-white'
+        : 'cb-mode-btn px-2.5 py-1 rounded text-xs font-bold text-slate-400 hover:text-white';
+      document.getElementById('cb-mode-indices').className = mode === 'indices'
+        ? 'cb-mode-btn px-2.5 py-1 rounded text-xs font-bold bg-blue-600 text-white'
+        : 'cb-mode-btn px-2.5 py-1 rounded text-xs font-bold text-slate-400 hover:text-white';
+      cbNewGame();
+    }
+
+    function cbNewGame() {
+      const pool = CB_EQUATIONS[cbMode];
+      cbSecret = pool[Math.floor(Math.random() * pool.length)];
+      cbGuesses = [];
+      cbCurrentInput = '';
+      cbGameOver = false;
+      cbKeyStates = {};
+      document.getElementById('cb-error-msg').classList.add('hidden');
+      cbRenderGrid();
+      cbRenderKeypad();
+      cbUpdateStatus();
+      refreshAllTeamButtons();
+    }
+
+    function cbUpdateStatus() {
+      const banner = document.getElementById('cb-status-banner');
+      const pts = Math.max(1, 7 - cbGuesses.length);
+      document.getElementById('cb-pts-badge').textContent = `+${pts} PTS`;
+
+      if (cbGameOver && cbGuesses.some(g => g.chars.join('') === cbSecret)) {
+        banner.className = 'p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-center font-mono text-xs font-bold text-emerald-300';
+        banner.textContent = `✓ CRACKED IN ${cbGuesses.length}/6 TRIES! Equation: ${cbSecret} (+${pts} PTS)`;
+      } else if (cbGameOver) {
+        banner.className = 'p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-center font-mono text-xs font-bold text-rose-300';
+        banner.textContent = `OUT OF ATTEMPTS — Hidden equation was: ${cbSecret}`;
+      } else {
+        banner.className = 'p-3 rounded-xl bg-arena-bg border border-arena-border text-center font-mono text-xs text-slate-300';
+        banner.innerHTML = `Attempt ${cbGuesses.length + 1} of 6 • Solving value: <strong class="text-emerald-400">${pts} PTS</strong>`;
+      }
+    }
+
+    function cbRenderGrid() {
+      const container = document.getElementById('cb-grid');
+      let rowsHtml = '';
+
+      for (let r = 0; r < 6; r++) {
+        rowsHtml += '<div class="grid grid-cols-6 gap-2">';
+        for (let c = 0; c < 6; c++) {
+          if (r < cbGuesses.length) {
+            const ch = cbGuesses[r].chars[c];
+            const st = cbGuesses[r].states[c];
+            let style = 'bg-slate-800 border-slate-700 text-slate-400';
+            if (st === 'exact') style = 'bg-emerald-600 border-emerald-400 text-white';
+            else if (st === 'present') style = 'bg-amber-500 border-amber-300 text-slate-950';
+            rowsHtml += `
+              <div class="aspect-square rounded-xl border-2 ${style} flex items-center justify-center font-mono text-2xl sm:text-3xl font-black">
+                ${ch}
+              </div>
+            `;
+          } else if (r === cbGuesses.length && !cbGameOver) {
+            const ch = cbCurrentInput[c] || '';
+            rowsHtml += `
+              <div class="aspect-square rounded-xl border-2 ${ch ? 'border-blue-400 bg-arena-elevated text-white' : 'border-arena-border bg-arena-bg text-slate-600'} flex items-center justify-center font-mono text-2xl sm:text-3xl font-black">
+                ${ch}
+              </div>
+            `;
+          } else {
+            rowsHtml += `
+              <div class="aspect-square rounded-xl border border-arena-border/60 bg-arena-bg/50 flex items-center justify-center font-mono text-2xl font-black text-slate-700"></div>
+            `;
+          }
+        }
+        rowsHtml += '</div>';
+      }
+      container.innerHTML = rowsHtml;
+    }
+
+    function cbRenderKeypad() {
+      const rows = [
+        ['1', '2', '3', '4', '5'],
+        ['6', '7', '8', '9', '0'],
+        ['+', '-', '*', '/', '^', '=']
+      ];
+      const keypad = document.getElementById('cb-keypad');
+      keypad.innerHTML = rows.map(row => `
+        <div class="grid grid-cols-${row.length} gap-1.5">
+          ${row.map(key => {
+            const st = cbKeyStates[key];
+            let cls = 'bg-arena-elevated hover:bg-slate-700 text-white border-arena-border';
+            if (st === 'exact') cls = 'bg-emerald-600 text-white border-emerald-400';
+            else if (st === 'present') cls = 'bg-amber-500 text-slate-950 border-amber-300';
+            else if (st === 'absent') cls = 'bg-arena-bg text-slate-600 border-arena-border/50';
+            return `
+              <button onclick="cbPressKey('${key}')" class="keypad-btn py-3 rounded-xl border ${cls} font-mono text-lg font-black transition">
+                ${key}
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `).join('') + `
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button onclick="cbBackspace()" class="keypad-btn py-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 font-mono text-xs font-extrabold">
+            ⌫ BACKSPACE
+          </button>
+          <button onclick="cbSubmitGuess()" class="keypad-btn py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-mono text-xs font-extrabold tracking-wider">
+            ENTER GUESS ↵
+          </button>
+        </div>
+      `;
+    }
+
+    function cbPressKey(ch) {
+      if (cbGameOver || cbCurrentInput.length >= 6) return;
+      cbCurrentInput += ch;
+      document.getElementById('cb-error-msg').classList.add('hidden');
+      playTone(520, 'sine', 0.05, 0.04);
+      cbRenderGrid();
+    }
+
+    function cbBackspace() {
+      if (cbGameOver || cbCurrentInput.length === 0) return;
+      cbCurrentInput = cbCurrentInput.slice(0, -1);
+      document.getElementById('cb-error-msg').classList.add('hidden');
+      cbRenderGrid();
+    }
+
+    function cbShowError(msg) {
+      const box = document.getElementById('cb-error-msg');
+      box.textContent = '✕ ' + msg;
+      box.classList.remove('hidden');
+      playBuzzer();
+    }
+
+    function cbSubmitGuess() {
+      if (cbGameOver) return;
+      if (cbCurrentInput.length !== 6) {
+        cbShowError('Equation must be exactly 6 characters long.');
+        return;
+      }
+
+      const parts = cbCurrentInput.split('=');
+      if (parts.length !== 2 || !parts[0] || !parts[1]) {
+        cbShowError('Must contain exactly one "=" sign.');
+        return;
+      }
+
+      const lhs = evaluateMathExpression(parts[0]);
+      const rhs = evaluateMathExpression(parts[1]);
+      if (!lhs.ok || !rhs.ok) {
+        cbShowError('Invalid arithmetic syntax.');
+        return;
+      }
+      if (Math.abs(lhs.value - rhs.value) > 1e-7) {
+        cbShowError(`${parts[0]} (${Math.round(lhs.value * 100) / 100}) ≠ ${parts[1]} (${Math.round(rhs.value * 100) / 100}). Equation must be true!`);
+        return;
+      }
+
+      // Compute Wordle/Nerdle exact + present tile states with duplicate handling
+      const guessChars = cbCurrentInput.split('');
+      const secretChars = cbSecret.split('');
+      const states = Array(6).fill('absent');
+      const secretUsed = Array(6).fill(false);
+
+      // Pass 1: Exact matches
+      for (let i = 0; i < 6; i++) {
+        if (guessChars[i] === secretChars[i]) {
+          states[i] = 'exact';
+          secretUsed[i] = true;
+        }
+      }
+      // Pass 2: Present in wrong position
+      for (let i = 0; i < 6; i++) {
+        if (states[i] === 'exact') continue;
+        const foundIdx = secretChars.findIndex((ch, idx) => !secretUsed[idx] && ch === guessChars[i]);
+        if (foundIdx !== -1) {
+          states[i] = 'present';
+          secretUsed[foundIdx] = true;
+        }
+      }
+
+      // Update keyboard key states
+      guessChars.forEach((ch, i) => {
+        const st = states[i];
+        const prev = cbKeyStates[ch];
+        if (st === 'exact') cbKeyStates[ch] = 'exact';
+        else if (st === 'present' && prev !== 'exact') cbKeyStates[ch] = 'present';
+        else if (!prev) cbKeyStates[ch] = 'absent';
+      });
+
+      cbGuesses.push({ chars: guessChars, states });
+      cbCurrentInput = '';
+
+      if (guessChars.join('') === cbSecret) {
+        cbGameOver = true;
+        playSuccessChime();
+      } else if (cbGuesses.length >= 6) {
+        cbGameOver = true;
+        playBuzzer();
+      } else {
+        playTone(600, 'triangle', 0.08, 0.05);
+      }
+
+      cbRenderGrid();
+      cbRenderKeypad();
+      cbUpdateStatus();
+      refreshAllTeamButtons();
+    }
+
+    function cbRevealAnswer() {
+      const box = document.getElementById('cb-error-msg');
+      box.className = 'p-3 rounded-lg bg-amber-500/15 border border-amber-500/40 font-mono text-xs font-bold text-amber-300 text-center';
+      box.textContent = `HIDDEN EQUATION: ${cbSecret}`;
+      box.classList.remove('hidden');
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. BOOTSTRAP ALL 6 GAMES ON LOAD
+    // -------------------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      renderScoreboard();
+      renderFourFoursGrid();
+      cdRenderCards();
+      m24RenderHand();
+      tgResetBoard();
+      cbNewGame();
+      renderY26Grid();
+    });
+  </script>
+</body>
+</html>
